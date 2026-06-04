@@ -2,40 +2,39 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import type { EntryType } from "@/data/types";
-import type { NewEntryDraft } from "@/lib/repo";
+import type { EntryType, LogEntry } from "@/data/types";
 import { ENTRY_TYPE_LABELS, ENTRY_TYPE_ORDER } from "@/data/labels";
 
-// 记录器:正文 + 类型选择 + 关键数据(逗号分隔,可空) + 提交。提交写入 Supabase。
-export function Composer({
-  onAdd,
-}: {
-  onAdd: (draft: NewEntryDraft) => Promise<boolean>;
-}) {
+// 记录器:正文 + 类型选择 + 关键数据(逗号分隔,可空) + 提交。本版写入本地 state。
+export function Composer({ onAdd }: { onAdd: (entry: LogEntry) => void }) {
   const [text, setText] = useState("");
   const [type, setType] = useState<EntryType>("progress");
   const [metricsInput, setMetricsInput] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
-  const canSubmit = text.trim().length > 0 && !submitting;
+  const canSubmit = text.trim().length > 0;
 
-  async function handleSubmit() {
-    if (text.trim().length === 0 || submitting) return;
-    setSubmitting(true);
+  function handleSubmit() {
+    if (!canSubmit) return;
 
     const metrics = metricsInput
       .split(/[,，]/) // 半角或全角逗号都支持
       .map((m) => m.trim())
       .filter(Boolean);
 
-    const ok = await onAdd({ type, text: text.trim(), metrics, day: "今天" });
+    const entry: LogEntry = {
+      id: crypto.randomUUID(),
+      studentId: "s1",
+      day: "今天",
+      createdAt: new Date().toISOString(),
+      type,
+      text: text.trim(),
+      metrics: metrics.length > 0 ? metrics : undefined,
+    };
 
-    setSubmitting(false);
-    if (ok) {
-      setText("");
-      setMetricsInput("");
-      setType("progress");
-    }
+    onAdd(entry);
+    setText("");
+    setMetricsInput("");
+    setType("progress");
   }
 
   return (
@@ -84,7 +83,7 @@ export function Composer({
           className="inline-flex items-center justify-center gap-1.5 bg-brand-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus size={16} strokeWidth={2} />
-          {submitting ? "记录中…" : "记录"}
+          记录
         </button>
       </div>
     </div>

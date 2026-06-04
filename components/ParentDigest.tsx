@@ -1,21 +1,8 @@
 import { Mail } from "lucide-react";
-import type { DigestContent } from "@/data/reports";
+import { digest } from "@/data/seed";
 
-// 家长周报:邮件样式卡片(本版静态占位)。无内容时显示空状态。
-export function ParentDigest({
-  digest,
-}: {
-  digest: DigestContent | null;
-  studentName: string;
-}) {
-  if (!digest) {
-    return (
-      <p className="text-sm leading-relaxed text-brand-gray">
-        本周还没有可生成的周报。
-      </p>
-    );
-  }
-
+// 家长周报:邮件样式卡片(本版静态)
+export function ParentDigest() {
   return (
     <div className="mx-auto max-w-2xl border border-brand-line">
       {/* 邮件头 */}

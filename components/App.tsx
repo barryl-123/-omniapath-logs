@@ -6,44 +6,43 @@ import { Footer } from "./Footer";
 import { TabNav } from "./TabNav";
 import { Composer } from "./Composer";
 import { Timeline } from "./Timeline";
+import { CaptureView } from "./CaptureView";
 import { Portfolio } from "./Portfolio";
 import { GrowthReport } from "./GrowthReport";
 import { ParentDigest } from "./ParentDigest";
 import { type TabKey } from "./tabs";
-import { createClient } from "@/lib/supabase/client";
-import { createEntry, type NewEntryDraft } from "@/lib/repo";
-import type { Student, Project, LogEntry, Capability } from "@/data/types";
-import type { DigestContent } from "@/data/reports";
+import {
+  seedEntries,
+  seedInterviews,
+  seedIterations,
+  seedFeedbacks,
+} from "@/data/seed";
+import type {
+  LogEntry,
+  InterviewLog,
+  IterationEvent,
+  FeedbackItem,
+  EvidenceCard,
+} from "@/data/types";
 
-export function App({
-  student,
-  project,
-  initialEntries,
-  capabilities,
-  digest,
-}: {
-  student: Student;
-  project: Project | null;
-  initialEntries: LogEntry[];
-  capabilities: Capability[];
-  digest: DigestContent | null;
-}) {
+// 无登录纯前端:数据来自本地 seed + React state
+export function App() {
   const [tab, setTab] = useState<TabKey>("timeline");
-  const [entries, setEntries] = useState<LogEntry[]>(initialEntries);
-  const [supabase] = useState(() => createClient());
+  const [entries, setEntries] = useState<LogEntry[]>(seedEntries);
+  const [interviews, setInterviews] = useState<InterviewLog[]>(seedInterviews);
+  const [iterations, setIterations] =
+    useState<IterationEvent[]>(seedIterations);
+  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>(seedFeedbacks);
+  const [evidence, setEvidence] = useState<EvidenceCard[]>([]);
 
-  // Composer 提交 → 写入 Supabase(student_id 恒为当前登录用户)→ 即时插到顶部
-  async function addEntry(draft: NewEntryDraft): Promise<boolean> {
-    const saved = await createEntry(supabase, student.id, draft);
-    if (!saved) return false;
-    setEntries((prev) => [saved, ...prev]);
+  function addEntry(entry: LogEntry) {
+    setEntries((prev) => [entry, ...prev]);
     setTab("timeline");
-    return true;
   }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Header student={student} projectName={project?.name} />
+      <Header />
       <TabNav active={tab} onChange={setTab} />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
@@ -53,11 +52,27 @@ export function App({
             <Timeline entries={entries} />
           </div>
         )}
-        {tab === "portfolio" && <Portfolio project={project} />}
-        {tab === "report" && <GrowthReport capabilities={capabilities} />}
-        {tab === "digest" && (
-          <ParentDigest digest={digest} studentName={student.name} />
+        {tab === "capture" && (
+          <CaptureView
+            interviews={interviews}
+            iterations={iterations}
+            feedbacks={feedbacks}
+            onAddInterview={(i) => setInterviews((p) => [i, ...p])}
+            onAddIteration={(i) => setIterations((p) => [i, ...p])}
+            onAddFeedback={(f) => setFeedbacks((p) => [f, ...p])}
+          />
         )}
+        {tab === "portfolio" && (
+          <Portfolio
+            interviews={interviews}
+            iterations={iterations}
+            feedbacks={feedbacks}
+            evidence={evidence}
+            onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
+          />
+        )}
+        {tab === "report" && <GrowthReport />}
+        {tab === "digest" && <ParentDigest />}
       </main>
 
       <Footer />

@@ -1,15 +1,7 @@
-import type { Capability } from "@/data/types";
+import { capabilities } from "@/data/seed";
 
 // 成长报告:证据导向,不打分、不评级。本版静态。已展现=深蓝标签,发展中=灰色标签。
-export function GrowthReport({ capabilities }: { capabilities: Capability[] }) {
-  if (capabilities.length === 0) {
-    return (
-      <p className="text-sm leading-relaxed text-brand-gray">
-        记录还不够,先在时间线上积累几条。
-      </p>
-    );
-  }
-
+export function GrowthReport() {
   return (
     <div>
       <p className="border border-brand-line bg-[#fafafa] px-4 py-3 text-sm leading-relaxed text-brand-gray">
