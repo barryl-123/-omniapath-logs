@@ -8,10 +8,20 @@ import type {
   FeedbackItem,
   FeedbackSource,
 } from "@/data/types";
+import { useLang } from "@/lib/i18n";
 
 const inputCls =
   "w-full border border-brand-line px-3 py-2 text-[14px] text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none";
 const labelCls = "block text-[13px] font-medium text-brand-gray";
+
+// 反馈来源(存储为中文值)→ i18n key
+const SRC_KEY: Record<string, string> = {
+  用户: "src_user",
+  导师: "src_mentor",
+  AI: "src_ai",
+  自我: "src_self",
+};
+const FEEDBACK_SOURCES: FeedbackSource[] = ["用户", "导师", "AI", "自我"];
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -35,6 +45,7 @@ function Shell({
   hint: string;
   children: ReactNode;
 }) {
+  const { lang } = useLang();
   return (
     <section className="border border-brand-line p-4 sm:p-5">
       <div className="flex items-baseline gap-2.5">
@@ -42,7 +53,9 @@ function Shell({
           {index}
         </span>
         <h3 className="text-[15px] font-semibold text-brand-ink">{title}</h3>
-        <span className="text-xs text-brand-gray">{subtitle}</span>
+        {lang === "zh" && (
+          <span className="text-xs text-brand-gray">{subtitle}</span>
+        )}
       </div>
       <p className="mt-1 text-xs text-brand-gray">{hint}</p>
       <div className="mt-4">{children}</div>
@@ -50,13 +63,8 @@ function Shell({
   );
 }
 
-function AddBtn({
-  onClick,
-  disabled,
-}: {
-  onClick: () => void;
-  disabled: boolean;
-}) {
+function AddBtn({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  const { t } = useLang();
   return (
     <button
       type="button"
@@ -65,7 +73,7 @@ function AddBtn({
       className="inline-flex items-center justify-center gap-1.5 bg-brand-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
     >
       <Plus size={16} strokeWidth={2} />
-      添加
+      {t("btn_add")}
     </button>
   );
 }
@@ -107,6 +115,7 @@ function InterviewModule({
   items: InterviewLog[];
   onAdd: (i: InterviewLog) => void;
 }) {
+  const { t } = useLang();
   const [intervieweeType, setIntervieweeType] = useState("");
   const [acquainted, setAcquainted] = useState(true);
   const [goal, setGoal] = useState("");
@@ -141,38 +150,38 @@ function InterviewModule({
       index="01"
       title="Interview Log"
       subtitle="用户访谈"
-      hint="每访谈一个人记一条;会自动进作品集的 User Discovery。"
+      hint={t("iv_hint")}
     >
       <div className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="访谈对象">
+          <Field label={t("f_interviewee")}>
             <input
               className={inputCls}
               value={intervieweeType}
               onChange={(e) => setIntervieweeType(e.target.value)}
-              placeholder="如:同宿舍楼同学"
+              placeholder={t("ph_interviewee")}
             />
           </Field>
-          <Field label="是否认识(防样本偏差)">
+          <Field label={t("f_acquainted")}>
             <Toggle
               value={acquainted ? "y" : "n"}
               onChange={(v) => setAcquainted(v === "y")}
               options={[
-                { label: "认识", value: "y" },
-                { label: "不认识", value: "n" },
+                { label: t("opt_know"), value: "y" },
+                { label: t("opt_stranger"), value: "n" },
               ]}
             />
           </Field>
         </div>
-        <Field label="访谈目标">
+        <Field label={t("f_goal")}>
           <input
             className={inputCls}
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
-            placeholder="想验证什么?"
+            placeholder={t("ph_goal")}
           />
         </Field>
-        <Field label="金句(用户原话)">
+        <Field label={t("f_quotes")}>
           <textarea
             rows={2}
             className={`${inputCls} resize-none`}
@@ -181,7 +190,7 @@ function InterviewModule({
           />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="痛点">
+          <Field label={t("f_pain")}>
             <textarea
               rows={2}
               className={`${inputCls} resize-none`}
@@ -189,7 +198,7 @@ function InterviewModule({
               onChange={(e) => setPainPoints(e.target.value)}
             />
           </Field>
-          <Field label="意外发现">
+          <Field label={t("f_surprise")}>
             <textarea
               rows={2}
               className={`${inputCls} resize-none`}
@@ -210,16 +219,27 @@ function InterviewModule({
                   {it.intervieweeType}
                 </span>
                 <span className="rounded-[4px] bg-[#f2f2f2] px-1.5 py-0.5 text-xs text-brand-gray">
-                  {it.acquainted ? "认识" : "不认识"}
+                  {it.acquainted ? t("opt_know") : t("opt_stranger")}
                 </span>
               </div>
-              <p className="mt-1 text-brand-gray">目标:{it.goal}</p>
-              {it.keyQuotes && <p className="mt-1 text-brand-ink">{it.keyQuotes}</p>}
+              <p className="mt-1 text-brand-gray">
+                {t("lbl_goal")}
+                {it.goal}
+              </p>
+              {it.keyQuotes && (
+                <p className="mt-1 text-brand-ink">{it.keyQuotes}</p>
+              )}
               {it.painPoints && (
-                <p className="mt-1 text-brand-gray">痛点:{it.painPoints}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_pain")}
+                  {it.painPoints}
+                </p>
               )}
               {it.surprises && (
-                <p className="mt-1 text-brand-gray">意外:{it.surprises}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_surprise")}
+                  {it.surprises}
+                </p>
               )}
             </li>
           ))}
@@ -237,6 +257,7 @@ function IterationModule({
   items: IterationEvent[];
   onAdd: (i: IterationEvent) => void;
 }) {
+  const { t } = useLang();
   const [version, setVersion] = useState("");
   const [whatChanged, setWhatChanged] = useState("");
   const [whyChanged, setWhyChanged] = useState("");
@@ -268,18 +289,18 @@ function IterationModule({
       index="02"
       title="Iteration Timeline"
       subtitle="产品迭代"
-      hint="每改一版记一条;会自动进作品集的 Build & Iteration。"
+      hint={t("it_hint")}
     >
       <div className="space-y-3">
-        <Field label="版本名">
+        <Field label={t("f_version")}>
           <input
             className={inputCls}
             value={version}
             onChange={(e) => setVersion(e.target.value)}
-            placeholder="如:分档定价 v1"
+            placeholder={t("ph_version")}
           />
         </Field>
-        <Field label="改了什么">
+        <Field label={t("f_whatchanged")}>
           <textarea
             rows={2}
             className={`${inputCls} resize-none`}
@@ -287,7 +308,7 @@ function IterationModule({
             onChange={(e) => setWhatChanged(e.target.value)}
           />
         </Field>
-        <Field label="为什么改(来自哪条反馈)">
+        <Field label={t("f_whychanged")}>
           <textarea
             rows={2}
             className={`${inputCls} resize-none`}
@@ -296,7 +317,7 @@ function IterationModule({
           />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="结果">
+          <Field label={t("f_result")}>
             <textarea
               rows={2}
               className={`${inputCls} resize-none`}
@@ -304,7 +325,7 @@ function IterationModule({
               onChange={(e) => setResult(e.target.value)}
             />
           </Field>
-          <Field label="下一个问题">
+          <Field label={t("f_nextq")}>
             <textarea
               rows={2}
               className={`${inputCls} resize-none`}
@@ -323,13 +344,22 @@ function IterationModule({
               <span className="font-medium text-brand-ink">{it.version}</span>
               <p className="mt-1 text-brand-ink">{it.whatChanged}</p>
               {it.whyChanged && (
-                <p className="mt-1 text-brand-gray">因:{it.whyChanged}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_why")}
+                  {it.whyChanged}
+                </p>
               )}
               {it.result && (
-                <p className="mt-1 text-brand-gray">结果:{it.result}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_result")}
+                  {it.result}
+                </p>
               )}
               {it.nextQuestion && (
-                <p className="mt-1 text-brand-gray">下一步:{it.nextQuestion}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_next")}
+                  {it.nextQuestion}
+                </p>
               )}
             </li>
           ))}
@@ -340,8 +370,6 @@ function IterationModule({
 }
 
 // ── Feedback Loop Tracker ────────────────────────────────────
-const FEEDBACK_SOURCES: FeedbackSource[] = ["用户", "导师", "AI", "自我"];
-
 function FeedbackModule({
   items,
   onAdd,
@@ -349,6 +377,7 @@ function FeedbackModule({
   items: FeedbackItem[];
   onAdd: (f: FeedbackItem) => void;
 }) {
+  const { t } = useLang();
   const [source, setSource] = useState<FeedbackSource>("用户");
   const [content, setContent] = useState("");
   const [response, setResponse] = useState("");
@@ -377,17 +406,20 @@ function FeedbackModule({
       index="03"
       title="Feedback Loop"
       subtitle="反馈闭环"
-      hint="记下「听到→回应→是否迭代」;会自动进作品集的 Feedback。"
+      hint={t("fb_hint")}
     >
       <div className="space-y-3">
-        <Field label="来源">
+        <Field label={t("f_source")}>
           <Toggle
             value={source}
             onChange={setSource}
-            options={FEEDBACK_SOURCES.map((s) => ({ label: s, value: s }))}
+            options={FEEDBACK_SOURCES.map((s) => ({
+              label: t(SRC_KEY[s]),
+              value: s,
+            }))}
           />
         </Field>
-        <Field label="反馈内容">
+        <Field label={t("f_content")}>
           <textarea
             rows={2}
             className={`${inputCls} resize-none`}
@@ -395,7 +427,7 @@ function FeedbackModule({
             onChange={(e) => setContent(e.target.value)}
           />
         </Field>
-        <Field label="我的回应">
+        <Field label={t("f_response")}>
           <textarea
             rows={2}
             className={`${inputCls} resize-none`}
@@ -403,13 +435,13 @@ function FeedbackModule({
             onChange={(e) => setResponse(e.target.value)}
           />
         </Field>
-        <Field label="是否产生迭代">
+        <Field label={t("f_caused")}>
           <Toggle
             value={causedIteration ? "y" : "n"}
             onChange={(v) => setCausedIteration(v === "y")}
             options={[
-              { label: "是", value: "y" },
-              { label: "否", value: "n" },
+              { label: t("opt_yes"), value: "y" },
+              { label: t("opt_no"), value: "n" },
             ]}
           />
         </Field>
@@ -422,17 +454,20 @@ function FeedbackModule({
             <li key={it.id} className="text-[14px]">
               <div className="flex items-center gap-2">
                 <span className="rounded-[4px] bg-[#f2f2f2] px-1.5 py-0.5 text-xs text-brand-gray">
-                  {it.source}
+                  {t(SRC_KEY[it.source])}
                 </span>
                 {it.causedIteration && (
                   <span className="rounded-[4px] bg-brand-tint px-1.5 py-0.5 text-xs font-medium text-brand-blue">
-                    已迭代
+                    {t("badge_iterated")}
                   </span>
                 )}
               </div>
               <p className="mt-1 text-brand-ink">{it.content}</p>
               {it.response && (
-                <p className="mt-1 text-brand-gray">回应:{it.response}</p>
+                <p className="mt-1 text-brand-gray">
+                  {t("lbl_response")}
+                  {it.response}
+                </p>
               )}
             </li>
           ))}
@@ -457,10 +492,11 @@ export function CaptureView({
   onAddIteration: (i: IterationEvent) => void;
   onAddFeedback: (f: FeedbackItem) => void;
 }) {
+  const { t } = useLang();
   return (
     <div className="space-y-6">
       <p className="text-sm leading-relaxed text-brand-gray">
-        结构化记录你的过程——访谈、迭代、反馈。填进去的内容会自动出现在作品集对应的章节里。
+        {t("capture_intro")}
       </p>
       <InterviewModule items={interviews} onAdd={onAddInterview} />
       <IterationModule items={iterations} onAdd={onAddIteration} />

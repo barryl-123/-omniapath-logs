@@ -1,6 +1,8 @@
+"use client";
+
 import type { LogEntry } from "@/data/types";
-import { ENTRY_TYPE_LABELS } from "@/data/labels";
 import { MetricChip } from "./MetricChip";
+import { useLang } from "@/lib/i18n";
 
 // 一条记录:左侧时间线轨道(圆点 + 连接竖线) + 右侧内容
 // 仅里程碑的圆点用深蓝,其余用灰;类型标签整体保持灰色。
@@ -11,6 +13,7 @@ export function EntryCard({
   entry: LogEntry;
   isLast: boolean;
 }) {
+  const { t } = useLang();
   const isMilestone = entry.type === "milestone";
 
   return (
@@ -38,7 +41,7 @@ export function EntryCard({
             {entry.day}
           </span>
           <span className="inline-flex items-center rounded-[4px] bg-[#f2f2f2] px-2 py-0.5 text-xs text-brand-gray">
-            {ENTRY_TYPE_LABELS[entry.type]}
+            {t(`type_${entry.type}`)}
           </span>
         </div>
 

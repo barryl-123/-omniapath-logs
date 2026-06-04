@@ -1,12 +1,16 @@
+"use client";
+
 import type { LogEntry } from "@/data/types";
 import { EntryCard } from "./EntryCard";
+import { useLang } from "@/lib/i18n";
 
 // 成长时间线:最新在上
 export function Timeline({ entries }: { entries: LogEntry[] }) {
+  const { t } = useLang();
   if (entries.length === 0) {
     return (
       <p className="text-sm leading-relaxed text-brand-gray">
-        还没有记录。写下你项目的第一条进展,开始你的成长时间线。
+        {t("timeline_empty")}
       </p>
     );
   }

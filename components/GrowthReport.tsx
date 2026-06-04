@@ -1,11 +1,15 @@
+"use client";
+
 import { capabilities } from "@/data/seed";
+import { useLang } from "@/lib/i18n";
 
 // 成长报告:证据导向,不打分、不评级。本版静态。已展现=深蓝标签,发展中=灰色标签。
 export function GrowthReport() {
+  const { t } = useLang();
   return (
     <div>
       <p className="border border-brand-line bg-[#fafafa] px-4 py-3 text-sm leading-relaxed text-brand-gray">
-        这份报告不给孩子打分。它记录学生在真实项目中做了什么,以及这些行为指向的能力。每一条都能追溯到他自己的记录。
+        {t("report_note")}
       </p>
 
       <div className="mt-2 border-t border-brand-line">
@@ -17,18 +21,20 @@ export function GrowthReport() {
               </h3>
               {c.status === "shown" ? (
                 <span className="rounded-[4px] bg-brand-blue px-2 py-0.5 text-xs font-medium text-white">
-                  已展现
+                  {t("status_shown")}
                 </span>
               ) : (
                 <span className="rounded-[4px] bg-[#f2f2f2] px-2 py-0.5 text-xs font-medium text-brand-gray">
-                  发展中
+                  {t("status_developing")}
                 </span>
               )}
             </div>
             <p className="mt-2 text-[15px] leading-relaxed text-brand-ink">
               {c.evidence}
             </p>
-            <p className="mt-1.5 text-[13px] text-brand-gray">出处 · {c.source}</p>
+            <p className="mt-1.5 text-[13px] text-brand-gray">
+              {t("source")} · {c.source}
+            </p>
           </div>
         ))}
       </div>

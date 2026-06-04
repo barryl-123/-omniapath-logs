@@ -1,0 +1,176 @@
+"use client";
+
+import { createContext, useContext, useState, type ReactNode } from "react";
+
+export type Lang = "zh" | "en";
+
+type Entry = { zh: string; en: string };
+
+// 界面文案(chrome)中英对照。学生填写的内容(seed / 用户输入)不在此翻译。
+export const STR: Record<string, Entry> = {
+  brand_sub: { zh: "Logs · 成长记录", en: "Logs · Growth Record" },
+
+  // tabs
+  tab_timeline: { zh: "成长时间线", en: "Timeline" },
+  tab_capture: { zh: "过程记录", en: "Process Log" },
+  tab_portfolio: { zh: "作品集", en: "Portfolio" },
+  tab_report: { zh: "成长报告", en: "Growth Report" },
+  tab_digest: { zh: "家长周报", en: "Parent Digest" },
+
+  // composer
+  composer_ph: {
+    zh: "今天有什么进展?写下来——一句话也可以。",
+    en: "What did you make progress on today? One line is enough.",
+  },
+  metrics_ph: {
+    zh: "关键数据(可选,逗号分隔,如:8 笔成交, ¥320 GMV)",
+    en: "Key metrics (optional, comma-separated — e.g. 8 deals, ¥320 GMV)",
+  },
+  btn_record: { zh: "记录", en: "Log" },
+  today: { zh: "今天", en: "Today" },
+
+  // entry types
+  type_idea: { zh: "想法", en: "Idea" },
+  type_progress: { zh: "进展", en: "Progress" },
+  type_iterate: { zh: "迭代", en: "Iterate" },
+  type_milestone: { zh: "里程碑", en: "Milestone" },
+  type_review: { zh: "复盘", en: "Review" },
+
+  // timeline
+  timeline_empty: {
+    zh: "还没有记录。写下你项目的第一条进展,开始你的成长时间线。",
+    en: "No entries yet. Write your project's first update to start your timeline.",
+  },
+
+  // portfolio
+  outcomes: { zh: "成果", en: "Outcomes" },
+  from_process: { zh: "来自过程记录", en: "From process log" },
+  ic_interviews: { zh: "{n} 次访谈记录", en: "{n} interviews" },
+  ic_iterations: { zh: "{n} 次迭代", en: "{n} iterations" },
+  ic_feedback: { zh: "{n} 条反馈闭环", en: "{n} feedback loops" },
+  upload_evidence: { zh: "上传证据", en: "Upload evidence" },
+
+  // growth report
+  report_note: {
+    zh: "这份报告不给孩子打分。它记录学生在真实项目中做了什么,以及这些行为指向的能力。每一条都能追溯到他自己的记录。",
+    en: "This report doesn't grade the student. It records what they actually did in a real project and the abilities those actions point to — every item traceable to their own log.",
+  },
+  status_shown: { zh: "已展现", en: "Demonstrated" },
+  status_developing: { zh: "发展中", en: "Developing" },
+  source: { zh: "出处", en: "Source" },
+
+  // parent digest
+  digest_subject: { zh: "主题", en: "Subject" },
+  digest_oneliner: { zh: "本周一句话:", en: "This week in one line: " },
+  digest_edu: { zh: "教育视角", en: "Educator's note" },
+
+  // capture
+  capture_intro: {
+    zh: "结构化记录你的过程——访谈、迭代、反馈。填进去的内容会自动出现在作品集对应的章节里。",
+    en: "Log your process in a structured way — interviews, iterations, feedback. What you add here flows automatically into the matching portfolio section.",
+  },
+  iv_hint: {
+    zh: "每访谈一个人记一条;会自动进作品集的 User Discovery。",
+    en: "One record per interview; flows into the portfolio's User Discovery.",
+  },
+  it_hint: {
+    zh: "每改一版记一条;会自动进作品集的 Build & Iteration。",
+    en: "One record per version; flows into Build & Iteration.",
+  },
+  fb_hint: {
+    zh: "记下「听到 → 回应 → 是否迭代」;会自动进作品集的 Feedback。",
+    en: "Log heard → responded → iterated?; flows into the portfolio's Feedback.",
+  },
+  f_interviewee: { zh: "访谈对象", en: "Interviewee" },
+  ph_interviewee: { zh: "如:同宿舍楼同学", en: "e.g. a dormmate" },
+  f_acquainted: { zh: "是否认识(防样本偏差)", en: "Do you know them? (sample bias)" },
+  opt_know: { zh: "认识", en: "Know them" },
+  opt_stranger: { zh: "不认识", en: "Stranger" },
+  f_goal: { zh: "访谈目标", en: "Goal" },
+  ph_goal: { zh: "想验证什么?", en: "What are you testing?" },
+  f_quotes: { zh: "金句(用户原话)", en: "Key quote (their words)" },
+  f_pain: { zh: "痛点", en: "Pain points" },
+  f_surprise: { zh: "意外发现", en: "Surprises" },
+  btn_add: { zh: "添加", en: "Add" },
+  f_version: { zh: "版本名", en: "Version" },
+  ph_version: { zh: "如:分档定价 v1", en: "e.g. Tiered pricing v1" },
+  f_whatchanged: { zh: "改了什么", en: "What changed" },
+  f_whychanged: { zh: "为什么改(来自哪条反馈)", en: "Why (which feedback)" },
+  f_result: { zh: "结果", en: "Result" },
+  f_nextq: { zh: "下一个问题", en: "Next question" },
+  f_source: { zh: "来源", en: "Source" },
+  src_user: { zh: "用户", en: "User" },
+  src_mentor: { zh: "导师", en: "Mentor" },
+  src_ai: { zh: "AI", en: "AI" },
+  src_self: { zh: "自我", en: "Self" },
+  f_content: { zh: "反馈内容", en: "Feedback" },
+  f_response: { zh: "我的回应", en: "My response" },
+  f_caused: { zh: "是否产生迭代", en: "Led to an iteration?" },
+  opt_yes: { zh: "是", en: "Yes" },
+  opt_no: { zh: "否", en: "No" },
+
+  // small inline labels
+  lbl_goal: { zh: "目标:", en: "Goal: " },
+  lbl_pain: { zh: "痛点:", en: "Pain: " },
+  lbl_surprise: { zh: "意外:", en: "Surprise: " },
+  lbl_why: { zh: "因:", en: "Why: " },
+  lbl_result: { zh: "结果:", en: "Result: " },
+  lbl_next: { zh: "下一步:", en: "Next: " },
+  lbl_response: { zh: "回应:", en: "Response: " },
+  badge_iterated: { zh: "已迭代", en: "iterated" },
+
+  // evidence
+  add_evidence: { zh: "添加证据", en: "Add evidence" },
+  ev_title_ph: { zh: "证据标题(可选)", en: "Evidence title (optional)" },
+  choose_file: { zh: "选文件 / 图片", en: "Choose file / image" },
+  or_word: { zh: "或", en: "or" },
+  link_ph: {
+    zh: "粘贴链接(原型 / 视频 / 截图)",
+    en: "Paste a link (prototype / video / screenshot)",
+  },
+  add_link: { zh: "加链接", en: "Add link" },
+  ev_hint: {
+    zh: "文档 / 图片 / 音视频链接 / 原型链接都行。(原型阶段不持久化,刷新后清空)",
+    en: "Docs / images / media or prototype links. (Prototype only — cleared on reload.)",
+  },
+  replace_file: { zh: "替换文件", en: "Replace file" },
+  save: { zh: "保存", en: "Save" },
+  cancel: { zh: "取消", en: "Cancel" },
+  del: { zh: "删除", en: "Delete" },
+  edit: { zh: "编辑", en: "Edit" },
+
+  // footer
+  footer: {
+    zh: "原型 · 数据为示例 · 生产环境:Next.js + Supabase + Vercel",
+    en: "Prototype · sample data · production: Next.js + Supabase + Vercel",
+  },
+};
+
+type Ctx = {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  toggle: () => void;
+  t: (k: string) => string;
+};
+
+const LangContext = createContext<Ctx>({
+  lang: "zh",
+  setLang: () => {},
+  toggle: () => {},
+  t: (k) => STR[k]?.zh ?? k,
+});
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>("zh");
+  const t = (k: string) => STR[k]?.[lang] ?? k;
+  const toggle = () => setLang((l) => (l === "zh" ? "en" : "zh"));
+  return (
+    <LangContext.Provider value={{ lang, setLang, toggle, t }}>
+      {children}
+    </LangContext.Provider>
+  );
+}
+
+export function useLang() {
+  return useContext(LangContext);
+}

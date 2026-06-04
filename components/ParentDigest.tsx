@@ -1,8 +1,12 @@
+"use client";
+
 import { Mail } from "lucide-react";
 import { digest } from "@/data/seed";
+import { useLang } from "@/lib/i18n";
 
-// 家长周报:邮件样式卡片(本版静态)
+// 家长周报:邮件样式卡片(本版静态)。正文为内容,不随界面语言翻译。
 export function ParentDigest() {
+  const { t } = useLang();
   return (
     <div className="mx-auto max-w-2xl border border-brand-line">
       {/* 邮件头 */}
@@ -12,7 +16,7 @@ export function ParentDigest() {
           strokeWidth={1.75}
           className="flex-none text-brand-gray"
         />
-        <span className="text-sm text-brand-gray">主题</span>
+        <span className="text-sm text-brand-gray">{t("digest_subject")}</span>
         <span className="text-sm font-medium text-brand-ink">
           {digest.subject}
         </span>
@@ -36,11 +40,14 @@ export function ParentDigest() {
         </ul>
 
         <p className="mt-5 text-[15px] font-medium text-brand-ink">
-          本周一句话:{digest.oneLiner}
+          {t("digest_oneliner")}
+          {digest.oneLiner}
         </p>
 
         <div className="mt-5 border-l-2 border-brand-line bg-[#fafafa] px-4 py-3">
-          <p className="text-sm font-medium text-brand-gray">教育视角</p>
+          <p className="text-sm font-medium text-brand-gray">
+            {t("digest_edu")}
+          </p>
           <p className="mt-1.5 text-[15px] leading-relaxed text-brand-ink">
             {digest.eduPerspective}
           </p>

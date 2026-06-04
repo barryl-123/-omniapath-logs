@@ -1,13 +1,44 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { Plus, FileText, Link as LinkIcon, X } from "lucide-react";
+import { Plus, FileText, Link as LinkIcon, X, Pencil, Trash2 } from "lucide-react";
 import type { EvidenceCard } from "@/data/types";
+import { useLang } from "@/lib/i18n";
 
 const inputCls =
   "w-full border border-brand-line px-3 py-2 text-[13px] text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none";
 
-function CardView({ ev }: { ev: EvidenceCard }) {
+// 已上传证据卡片(只读态)+ 编辑 / 删除入口
+function CardView({
+  ev,
+  onEdit,
+  onDelete,
+}: {
+  ev: EvidenceCard;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const controls = (
+    <span className="flex flex-none items-center gap-1">
+      <button
+        type="button"
+        onClick={onEdit}
+        className="text-brand-gray transition-colors hover:text-brand-blue"
+        aria-label="edit"
+      >
+        <Pencil size={13} strokeWidth={1.75} />
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        className="text-brand-gray transition-colors hover:text-brand-ink"
+        aria-label="delete"
+      >
+        <Trash2 size={13} strokeWidth={1.75} />
+      </button>
+    </span>
+  );
+
   if (ev.kind === "image" && ev.url) {
     return (
       <figure className="w-24">
@@ -17,46 +48,158 @@ function CardView({ ev }: { ev: EvidenceCard }) {
           alt={ev.title}
           className="h-20 w-24 border border-brand-line object-cover"
         />
-        <figcaption
-          className="mt-1 truncate text-xs text-brand-gray"
-          title={ev.title}
-        >
-          {ev.title}
+        <figcaption className="mt-1 flex items-center justify-between gap-1">
+          <span className="truncate text-xs text-brand-gray" title={ev.title}>
+            {ev.title}
+          </span>
+          {controls}
         </figcaption>
       </figure>
     );
   }
 
   const Icon = ev.kind === "link" ? LinkIcon : FileText;
-  const body = (
-    <span className="inline-flex max-w-[220px] items-center gap-1.5 border border-brand-line px-2.5 py-1.5 text-[13px] text-brand-ink">
+  return (
+    <span className="inline-flex max-w-[260px] items-center gap-1.5 border border-brand-line px-2.5 py-1.5 text-[13px] text-brand-ink">
       <Icon size={14} strokeWidth={1.75} className="flex-none text-brand-gray" />
-      <span className="truncate" title={ev.title}>
-        {ev.title}
-      </span>
+      {ev.kind === "link" && ev.url ? (
+        <a
+          href={ev.url}
+          target="_blank"
+          rel="noreferrer"
+          className="truncate hover:text-brand-blue"
+          title={ev.title}
+        >
+          {ev.title}
+        </a>
+      ) : (
+        <span className="truncate" title={ev.title}>
+          {ev.title}
+        </span>
+      )}
+      {controls}
     </span>
-  );
-
-  return ev.kind === "link" && ev.url ? (
-    <a href={ev.url} target="_blank" rel="noreferrer">
-      {body}
-    </a>
-  ) : (
-    body
   );
 }
 
-// 某个作品集 section 的证据:展示已上传卡片 + 点开上传(文件 / 图片 / 链接)
+// 编辑态:改标题 / 改链接 / 替换文件 / 删除
+function CardEditor({
+  ev,
+  onSave,
+  onCancel,
+  onDelete,
+}: {
+  ev: EvidenceCard;
+  onSave: (u: EvidenceCard) => void;
+  onCancel: () => void;
+  onDelete: () => void;
+}) {
+  const { t } = useLang();
+  const [title, setTitle] = useState(ev.title);
+  const [link, setLink] = useState(ev.kind === "link" ? (ev.url ?? "") : "");
+  const [patch, setPatch] = useState<Partial<EvidenceCard>>({});
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const isImage = file.type.startsWith("image/");
+    setPatch({
+      kind: isImage ? "image" : "file",
+      fileName: file.name,
+      url: URL.createObjectURL(file),
+    });
+    if (!title.trim()) setTitle(file.name);
+  }
+
+  function save() {
+    onSave({
+      ...ev,
+      ...patch,
+      title:
+        title.trim() ||
+        (ev.kind === "link" ? link.trim() : ev.fileName ?? ev.title),
+      url: ev.kind === "link" ? link.trim() : patch.url ?? ev.url,
+    });
+  }
+
+  return (
+    <div className="w-full border border-brand-line p-3">
+      <input
+        className={inputCls}
+        placeholder={t("ev_title_ph")}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+
+      {ev.kind === "link" ? (
+        <input
+          className={`${inputCls} mt-2`}
+          placeholder={t("link_ph")}
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
+      ) : (
+        <div className="mt-2 flex items-center gap-2">
+          <input ref={fileRef} type="file" className="hidden" onChange={onFile} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="border border-brand-line px-3 py-2 text-[13px] text-brand-ink transition-colors hover:border-brand-blue-light"
+          >
+            {t("replace_file")}
+          </button>
+          <span className="truncate text-xs text-brand-gray">
+            {patch.fileName ?? ev.fileName}
+          </span>
+        </div>
+      )}
+
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={save}
+          className="bg-brand-blue px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light"
+        >
+          {t("save")}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-2 py-2 text-[13px] text-brand-gray transition-colors hover:text-brand-ink"
+        >
+          {t("cancel")}
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="ml-auto inline-flex items-center gap-1 px-2 py-2 text-[13px] text-brand-gray transition-colors hover:text-brand-ink"
+        >
+          <Trash2 size={13} strokeWidth={1.75} />
+          {t("del")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// 某个作品集 section 的证据:展示已上传卡片(可编辑/删除) + 点开上传
 export function EvidenceBlock({
   sectionTitle,
   items,
   onAdd,
+  onUpdate,
+  onDelete,
 }: {
   sectionTitle: string;
   items: EvidenceCard[];
   onAdd: (e: EvidenceCard) => void;
+  onUpdate: (e: EvidenceCard) => void;
+  onDelete: (id: string) => void;
 }) {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [link, setLink] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -101,9 +244,30 @@ export function EvidenceBlock({
     <div className="mt-3">
       {items.length > 0 && (
         <div className="mb-3 flex flex-wrap items-start gap-3">
-          {items.map((ev) => (
-            <CardView key={ev.id} ev={ev} />
-          ))}
+          {items.map((ev) =>
+            editingId === ev.id ? (
+              <CardEditor
+                key={ev.id}
+                ev={ev}
+                onSave={(u) => {
+                  onUpdate(u);
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
+                onDelete={() => {
+                  onDelete(ev.id);
+                  setEditingId(null);
+                }}
+              />
+            ) : (
+              <CardView
+                key={ev.id}
+                ev={ev}
+                onEdit={() => setEditingId(ev.id)}
+                onDelete={() => onDelete(ev.id)}
+              />
+            ),
+          )}
         </div>
       )}
 
@@ -114,19 +278,19 @@ export function EvidenceBlock({
           className="inline-flex items-center gap-1.5 text-[13px] text-brand-blue transition-colors hover:text-brand-blue-light"
         >
           <Plus size={14} strokeWidth={2} />
-          上传证据
+          {t("upload_evidence")}
         </button>
       ) : (
         <div className="border border-brand-line p-3">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-medium text-brand-ink">
-              添加证据 · {sectionTitle}
+              {t("add_evidence")} · {sectionTitle}
             </span>
             <button
               type="button"
               onClick={reset}
               className="text-brand-gray transition-colors hover:text-brand-ink"
-              aria-label="关闭"
+              aria-label="close"
             >
               <X size={15} strokeWidth={1.75} />
             </button>
@@ -134,7 +298,7 @@ export function EvidenceBlock({
 
           <input
             className={`${inputCls} mt-2`}
-            placeholder="证据标题(可选)"
+            placeholder={t("ev_title_ph")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
@@ -147,12 +311,12 @@ export function EvidenceBlock({
               onClick={() => fileRef.current?.click()}
               className="border border-brand-line px-3 py-2 text-[13px] text-brand-ink transition-colors hover:border-brand-blue-light"
             >
-              选择文件 / 图片
+              {t("choose_file")}
             </button>
-            <span className="text-xs text-brand-gray">或</span>
+            <span className="text-xs text-brand-gray">{t("or_word")}</span>
             <input
               className={`${inputCls} min-w-[150px] flex-1`}
-              placeholder="粘贴链接(原型 / 视频 / 截图)"
+              placeholder={t("link_ph")}
               value={link}
               onChange={(e) => setLink(e.target.value)}
             />
@@ -162,12 +326,10 @@ export function EvidenceBlock({
               disabled={!link.trim()}
               className="bg-brand-blue px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
             >
-              加链接
+              {t("add_link")}
             </button>
           </div>
-          <p className="mt-2 text-xs text-brand-gray">
-            文档 / 图片 / 音视频链接 / 原型链接都行。(原型阶段不持久化,刷新后清空)
-          </p>
+          <p className="mt-2 text-xs text-brand-gray">{t("ev_hint")}</p>
         </div>
       )}
     </div>

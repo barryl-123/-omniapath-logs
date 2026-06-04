@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LangProvider } from "@/lib/i18n";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { TabNav } from "./TabNav";
@@ -41,41 +42,49 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <TabNav active={tab} onChange={setTab} />
+    <LangProvider>
+      <div className="flex min-h-screen flex-col">
+        <Header />
+        <TabNav active={tab} onChange={setTab} />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
-        {tab === "timeline" && (
-          <div className="space-y-8">
-            <Composer onAdd={addEntry} />
-            <Timeline entries={entries} />
-          </div>
-        )}
-        {tab === "capture" && (
-          <CaptureView
-            interviews={interviews}
-            iterations={iterations}
-            feedbacks={feedbacks}
-            onAddInterview={(i) => setInterviews((p) => [i, ...p])}
-            onAddIteration={(i) => setIterations((p) => [i, ...p])}
-            onAddFeedback={(f) => setFeedbacks((p) => [f, ...p])}
-          />
-        )}
-        {tab === "portfolio" && (
-          <Portfolio
-            interviews={interviews}
-            iterations={iterations}
-            feedbacks={feedbacks}
-            evidence={evidence}
-            onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
-          />
-        )}
-        {tab === "report" && <GrowthReport />}
-        {tab === "digest" && <ParentDigest />}
-      </main>
+        <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
+          {tab === "timeline" && (
+            <div className="space-y-8">
+              <Composer onAdd={addEntry} />
+              <Timeline entries={entries} />
+            </div>
+          )}
+          {tab === "capture" && (
+            <CaptureView
+              interviews={interviews}
+              iterations={iterations}
+              feedbacks={feedbacks}
+              onAddInterview={(i) => setInterviews((p) => [i, ...p])}
+              onAddIteration={(i) => setIterations((p) => [i, ...p])}
+              onAddFeedback={(f) => setFeedbacks((p) => [f, ...p])}
+            />
+          )}
+          {tab === "portfolio" && (
+            <Portfolio
+              interviews={interviews}
+              iterations={iterations}
+              feedbacks={feedbacks}
+              evidence={evidence}
+              onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
+              onUpdateEvidence={(u) =>
+                setEvidence((p) => p.map((e) => (e.id === u.id ? u : e)))
+              }
+              onDeleteEvidence={(id) =>
+                setEvidence((p) => p.filter((e) => e.id !== id))
+              }
+            />
+          )}
+          {tab === "report" && <GrowthReport />}
+          {tab === "digest" && <ParentDigest />}
+        </main>
 
-      <Footer />
-    </div>
+        <Footer />
+      </div>
+    </LangProvider>
   );
 }
