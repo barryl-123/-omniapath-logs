@@ -2,39 +2,40 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import type { EntryType, LogEntry } from "@/data/types";
+import type { EntryType } from "@/data/types";
+import type { NewEntryDraft } from "@/lib/repo";
 import { ENTRY_TYPE_LABELS, ENTRY_TYPE_ORDER } from "@/data/labels";
 
-// 记录器:正文 + 类型选择 + 关键数据(逗号分隔,可空) + 提交
-export function Composer({ onAdd }: { onAdd: (entry: LogEntry) => void }) {
+// 记录器:正文 + 类型选择 + 关键数据(逗号分隔,可空) + 提交。提交写入 Supabase。
+export function Composer({
+  onAdd,
+}: {
+  onAdd: (draft: NewEntryDraft) => Promise<boolean>;
+}) {
   const [text, setText] = useState("");
   const [type, setType] = useState<EntryType>("progress");
   const [metricsInput, setMetricsInput] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const canSubmit = text.trim().length > 0;
+  const canSubmit = text.trim().length > 0 && !submitting;
 
-  function handleSubmit() {
-    if (!canSubmit) return;
+  async function handleSubmit() {
+    if (text.trim().length === 0 || submitting) return;
+    setSubmitting(true);
 
     const metrics = metricsInput
       .split(/[,，]/) // 半角或全角逗号都支持
       .map((m) => m.trim())
       .filter(Boolean);
 
-    const entry: LogEntry = {
-      id: crypto.randomUUID(),
-      studentId: student_id,
-      day: "今天",
-      createdAt: new Date().toISOString(),
-      type,
-      text: text.trim(),
-      metrics: metrics.length > 0 ? metrics : undefined,
-    };
+    const ok = await onAdd({ type, text: text.trim(), metrics, day: "今天" });
 
-    onAdd(entry);
-    setText("");
-    setMetricsInput("");
-    setType("progress");
+    setSubmitting(false);
+    if (ok) {
+      setText("");
+      setMetricsInput("");
+      setType("progress");
+    }
   }
 
   return (
@@ -83,12 +84,9 @@ export function Composer({ onAdd }: { onAdd: (entry: LogEntry) => void }) {
           className="inline-flex items-center justify-center gap-1.5 bg-brand-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus size={16} strokeWidth={2} />
-          记录
+          {submitting ? "记录中…" : "记录"}
         </button>
       </div>
     </div>
   );
 }
-
-// 原型阶段只有一个学生
-const student_id = "s1";

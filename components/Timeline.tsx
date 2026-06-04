@@ -5,7 +5,9 @@ import { EntryCard } from "./EntryCard";
 export function Timeline({ entries }: { entries: LogEntry[] }) {
   if (entries.length === 0) {
     return (
-      <p className="text-sm text-brand-gray">还没有记录。写下第一条进展吧。</p>
+      <p className="text-sm leading-relaxed text-brand-gray">
+        还没有记录。写下你项目的第一条进展,开始你的成长时间线。
+      </p>
     );
   }
 
