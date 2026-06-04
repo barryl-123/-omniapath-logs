@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "OMNIAPATH Logs",
+  title: "OMNIAPATH Logs · 成长记录",
   description:
-    "AI-native cohort training system for OMNIAPATH students.",
+    "面向青少年的 build-in-public 成长记录平台 — 学生记录项目进展,沉淀成一条成长时间线和一份作品集。",
 };
 
 export default function RootLayout({
@@ -24,11 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-white text-[color:var(--foreground)]">
+    <html lang="zh-CN" className={`${inter.variable} h-full`}>
+      <body className="min-h-full bg-white text-brand-ink antialiased">
         {children}
       </body>
     </html>

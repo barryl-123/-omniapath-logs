@@ -1,12 +1,13 @@
 # OMNIAPATH Logs — Project Spec
 
-**Source of truth:** `docs/SPEC-v3.md` — read this before doing any non-trivial work on this project. v3 supersedes v1 (static site) and v2 (cohort mode). The product is now an AI-native cohort training system: Supabase + Auth + Claude API + Whisper + Resend + 4 AI layers (voice input, AI coach, instant feedback, parent digests).
+**Current build: v1 (frontend-only prototype).** Source of truth: `docs/SPEC-v1.md`.
+As of 2026-06-04 Barry deliberately reverted the `main` build from v3 back to the v1 prototype: a pure front-end growth-record app — **no AI, no backend, no auth**. Four tabs (成长时间线 + Composer / 作品集 / 静态成长报告 / 静态家长周报), single student (林子睿 · 项目「翻篇」), React state only. Runs with `npm install && npm run dev` — no env vars, no external services.
 
-**Cohort dates (2026 Summer):** Day 0 (move-in) = 2026-07-15, Day 1 (camp start) = 2026-07-16, Day 9 (demo day) = 2026-07-24.
+**v3 is archived, not deleted.** The full AI-native cohort build (Supabase + Auth + Claude API + Whisper + Resend + 4 AI layers, 7 milestones) lives on the **`v3-archive`** branch and in commit `dfe6979`; its spec is `docs/SPEC-v3.md` on that branch. Do NOT pull v3 code into the v1 build unless Barry explicitly says so.
 
-**Build order:** 7 milestones M1–M7 in `SPEC-v3.md`. Don't skip ahead unless Barry explicitly says so.
+**Stack:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4 (CSS `@theme` in `app/globals.css`, no `tailwind.config.js`) + lucide-react. Entry: `app/page.tsx` → `components/App.tsx` (client component, owns the tab + entries state). Seed data: `data/seed.ts`. Types: `data/types.ts`.
 
-**Phase 1 status (already shipped to local):** Public-facing layout + components are done in `app/` and `components/`. Hardcoded data lives in `data/students.ts`. These transfer into M7 (the public `/logs/[slug]` page) once data moves to Supabase.
+**Design system (strict — OMNIAPATH brand v1.0):** brand palette only (tokens in `app/globals.css`), no emoji, no gradients, no other hues, radius ≤ 8px, generous whitespace, one deep-blue focus per view. 已展现 = blue tag; 发展中 = gray; milestone track dot = blue, others gray.
 
 <!-- BEGIN:nextjs-agent-rules -->
 ## Next.js 16 — breaking changes
