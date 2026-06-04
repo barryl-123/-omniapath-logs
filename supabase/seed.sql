@@ -1,10 +1,10 @@
 -- OMNIAPATH Logs v2 — seed 2 个 demo 学生(证明多账号 + 数据隔离)
 --
--- 前置:已在 Supabase → Authentication → Users 建好两个用户:
---   lin@demo.omniapath.com    metadata {"name":"林子睿"}
---   chen@demo.omniapath.com   metadata {"name":"陈一帆"}
--- 触发器已自动建 profile(id + name);本文件补 age/program + 项目 + 记录,按邮箱 join。
--- 本文件可重复运行(先删后插)。
+-- 前置:已在 Supabase → Authentication → Users 建好两个用户(勾选 Auto Confirm,设密码):
+--   lin@demo.omniapath.com
+--   chen@demo.omniapath.com
+-- 触发器已自动建 profile(id + name);本文件按邮箱 join,直接写入 name/age/program + 项目 + 记录。
+-- (因此建用户时不需要填 User Metadata。)本文件可重复运行(先删后插)。
 
 -- ── 清旧数据(便于重复运行)────────────────────────────────
 delete from public.log_entries e using auth.users u
@@ -16,7 +16,7 @@ delete from public.projects pr using auth.users u
 
 -- ── 学生 1 · 林子睿(完整)────────────────────────────────
 update public.profiles p
-  set age = 15, program = 'Flagship Camp'
+  set name = '林子睿', age = 15, program = 'Flagship Camp'
   from auth.users u
   where u.id = p.id and u.email = 'lin@demo.omniapath.com';
 
@@ -48,7 +48,7 @@ where u.email = 'lin@demo.omniapath.com';
 
 -- ── 学生 2 · 陈一帆(精简,证明第二账号数据独立)──────────
 update public.profiles p
-  set age = 14, program = 'Flagship Camp'
+  set name = '陈一帆', age = 14, program = 'Flagship Camp'
   from auth.users u
   where u.id = p.id and u.email = 'chen@demo.omniapath.com';
 
