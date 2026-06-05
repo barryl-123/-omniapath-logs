@@ -11,6 +11,19 @@ export const STR: Record<string, Entry> = {
   brand_sub: { zh: "Logs · 成长记录", en: "Logs · Growth Record" },
   project_label: { zh: "项目", en: "Project" },
 
+  // build in public
+  build_public_btn: { zh: "公开 build", en: "Build in Public" },
+  back_workspace: { zh: "返回工作台", en: "Back to workspace" },
+  public_badge: { zh: "公开页 · 所有人可见", en: "Public page · anyone can see" },
+  building_public: {
+    zh: "正在公开 build 这个项目,欢迎围观。",
+    en: "is building this in public — follow along.",
+  },
+  public_updates: { zh: "进展", en: "Updates" },
+  about_build: { zh: "在 build 什么", en: "What I'm building" },
+  copy: { zh: "复制", en: "Copy" },
+  copied: { zh: "已复制", en: "Copied" },
+
   // tabs
   tab_timeline: { zh: "成长时间线", en: "Timeline" },
   tab_capture: { zh: "过程记录", en: "Process Log" },

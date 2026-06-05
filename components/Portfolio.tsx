@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { project, portfolioSections } from "@/data/seed";
+import { useState, type ReactNode } from "react";
+import { Pencil } from "lucide-react";
+import { project } from "@/data/seed";
 import { MetricChip } from "./MetricChip";
 import { EvidenceBlock } from "./EvidenceBlock";
 import { useLang } from "@/lib/i18n";
@@ -10,6 +11,7 @@ import type {
   IterationEvent,
   FeedbackItem,
   EvidenceCard,
+  PortfolioSection,
 } from "@/data/types";
 
 const SRC_KEY: Record<string, string> = {
@@ -19,10 +21,10 @@ const SRC_KEY: Record<string, string> = {
   自我: "src_self",
 };
 
-// 作品集:7-section 结构。
-// · User Discovery / Build & Iteration / Feedback 三节由「过程记录」动态补充
-// · 每个 section 都能上传证据(可编辑/删除)
+// 作品集:7-section 结构,每节可编辑 + 可上传证据;三节由「过程记录」动态补充。
 export function Portfolio({
+  sections,
+  onUpdateSection,
   interviews,
   iterations,
   feedbacks,
@@ -31,6 +33,8 @@ export function Portfolio({
   onUpdateEvidence,
   onDeleteEvidence,
 }: {
+  sections: PortfolioSection[];
+  onUpdateSection: (index: number, body: string) => void;
   interviews: InterviewLog[];
   iterations: IterationEvent[];
   feedbacks: FeedbackItem[];
@@ -40,6 +44,7 @@ export function Portfolio({
   onDeleteEvidence: (id: string) => void;
 }) {
   const { t, lang } = useLang();
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   return (
     <div>
@@ -60,7 +65,7 @@ export function Portfolio({
       )}
 
       <div className="mt-8 border-t border-brand-line">
-        {portfolioSections.map((s, i) => (
+        {sections.map((s, i) => (
           <section key={s.title} className="border-b border-brand-line py-5">
             <div className="flex items-baseline gap-2.5">
               <span className="text-xs font-medium tabular-nums text-brand-gray">
@@ -72,10 +77,32 @@ export function Portfolio({
               {lang === "zh" && (
                 <span className="text-xs text-brand-gray">{s.subtitle}</span>
               )}
+              {editingIndex !== i && (
+                <button
+                  type="button"
+                  onClick={() => setEditingIndex(i)}
+                  aria-label="edit"
+                  className="ml-auto text-brand-gray transition-colors hover:text-brand-blue"
+                >
+                  <Pencil size={13} strokeWidth={1.75} />
+                </button>
+              )}
             </div>
-            <p className="mt-2 text-[15px] leading-relaxed text-brand-ink">
-              {s.body}
-            </p>
+
+            {editingIndex === i ? (
+              <SectionEditor
+                body={s.body}
+                onSave={(body) => {
+                  onUpdateSection(i, body);
+                  setEditingIndex(null);
+                }}
+                onCancel={() => setEditingIndex(null)}
+              />
+            ) : (
+              <p className="mt-2 text-[15px] leading-relaxed text-brand-ink">
+                {s.body}
+              </p>
+            )}
 
             {s.title === "User Discovery" && interviews.length > 0 && (
               <DynamicList
@@ -139,14 +166,13 @@ export function Portfolio({
 
             {s.title === "Feedback" && feedbacks.length > 0 && (
               <DynamicList
-                label={t("ic_feedback").replace(
-                  "{n}",
-                  String(feedbacks.length),
-                )}
+                label={t("ic_feedback").replace("{n}", String(feedbacks.length))}
               >
                 {feedbacks.map((it) => (
                   <li key={it.id} className="leading-relaxed">
-                    <span className="text-brand-gray">[{t(SRC_KEY[it.source])}] </span>
+                    <span className="text-brand-gray">
+                      [{t(SRC_KEY[it.source])}]{" "}
+                    </span>
                     <span className="text-brand-ink">{it.content}</span>
                     {it.response && (
                       <span className="block text-brand-gray">
@@ -169,6 +195,46 @@ export function Portfolio({
             />
           </section>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function SectionEditor({
+  body,
+  onSave,
+  onCancel,
+}: {
+  body: string;
+  onSave: (body: string) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useLang();
+  const [val, setVal] = useState(body);
+  return (
+    <div className="mt-2 border border-brand-line p-3">
+      <textarea
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        rows={4}
+        className="w-full resize-none border-0 bg-transparent p-0 text-[15px] leading-relaxed text-brand-ink placeholder:text-brand-gray focus:outline-none"
+      />
+      <div className="mt-2 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => onSave(val.trim())}
+          disabled={!val.trim()}
+          className="bg-brand-blue px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {t("save")}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-2 py-2 text-[13px] text-brand-gray transition-colors hover:text-brand-ink"
+        >
+          {t("cancel")}
+        </button>
       </div>
     </div>
   );
