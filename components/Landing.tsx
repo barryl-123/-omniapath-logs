@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiteNav } from "./SiteNav";
+import { BuildInPublicWall } from "./BuildInPublicWall";
 import {
   Tent,
   ArrowRight,
@@ -70,8 +71,11 @@ export function Landing() {
           </Link>
         </section>
 
+        {/* Build in Public 社区墙 */}
+        <BuildInPublicWall />
+
         {/* 核心闭环 */}
-        <section className="mx-auto max-w-5xl px-6 pb-16">
+        <section className="mx-auto max-w-5xl px-6 py-16">
           <h2 className="text-sm font-medium text-brand-gray">核心闭环</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {LOOP.map(({ n, icon: Icon, title, desc }) => (
