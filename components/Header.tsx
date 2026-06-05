@@ -14,14 +14,16 @@ export function Header({ onBuildInPublic }: { onBuildInPublic: () => void }) {
       <div className="mx-auto flex max-w-3xl items-start justify-between gap-4 px-5 py-5 sm:px-8">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5">
-            <Image
-              src="/omniapath-logo.png"
-              alt="OMNIAPATH"
-              width={860}
-              height={168}
-              priority
-              className="h-8 w-auto"
-            />
+            <a href="/" aria-label="OMNIAPATH home" className="flex-none">
+              <Image
+                src="/omniapath-logo.png"
+                alt="OMNIAPATH"
+                width={860}
+                height={168}
+                priority
+                className="h-8 w-auto"
+              />
+            </a>
             <span className="text-sm text-brand-gray">{t("brand_sub")}</span>
           </div>
 
