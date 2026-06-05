@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiteNav } from "./SiteNav";
-import { BuildInPublicWall } from "./BuildInPublicWall";
+import { CreationGlobe } from "./CreationGlobe";
 import {
   Tent,
   ArrowRight,
@@ -71,8 +71,8 @@ export function Landing() {
           </Link>
         </section>
 
-        {/* Build in Public 社区墙 */}
-        <BuildInPublicWall />
+        {/* 创作地球 + 公开页嵌入 */}
+        <CreationGlobe />
 
         {/* 核心闭环 */}
         <section className="mx-auto max-w-5xl px-6 py-16">
