@@ -1,13 +1,22 @@
 "use client";
 
-import { capabilities } from "@/data/seed";
+import { GenerateBar } from "./GenerateBar";
 import { useLang } from "@/lib/i18n";
+import type { Capability } from "@/data/types";
 
-// 成长报告:证据导向,不打分、不评级。本版静态。已展现=深蓝标签,发展中=灰色标签。
-export function GrowthReport() {
+// 成长报告(output):由 AI 从录入生成,证据导向、不打分。
+export function GrowthReport({
+  capabilities,
+  onRegenerate,
+}: {
+  capabilities: Capability[];
+  onRegenerate: () => void;
+}) {
   const { t } = useLang();
   return (
     <div>
+      <GenerateBar onRegenerate={onRegenerate} />
+
       <p className="border border-brand-line bg-[#fafafa] px-4 py-3 text-sm leading-relaxed text-brand-gray">
         {t("report_note")}
       </p>

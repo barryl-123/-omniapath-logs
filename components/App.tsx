@@ -14,12 +14,21 @@ import { ParentDigest } from "./ParentDigest";
 import { PublicView } from "./PublicView";
 import { type TabKey } from "./tabs";
 import {
+  student,
+  project,
   seedEntries,
   seedInterviews,
   seedIterations,
   seedFeedbacks,
   portfolioSections,
+  capabilities as seedCapabilities,
+  digest as seedDigest,
 } from "@/data/seed";
+import {
+  generatePortfolio,
+  generateReport,
+  generateDigest,
+} from "@/lib/insights";
 import type {
   LogEntry,
   InterviewLog,
@@ -27,20 +36,29 @@ import type {
   FeedbackItem,
   EvidenceCard,
   PortfolioSection,
+  Capability,
+  DigestContent,
 } from "@/data/types";
 
-// 无登录纯前端:数据来自本地 seed + React state
+// 无登录纯前端:录入(时间线/过程记录)→ AI 产出(作品集/报告/周报)。
 export function App() {
   const [mode, setMode] = useState<"private" | "public">("private");
   const [tab, setTab] = useState<TabKey>("timeline");
+
+  // 录入 input
   const [entries, setEntries] = useState<LogEntry[]>(seedEntries);
-  const [sections, setSections] =
-    useState<PortfolioSection[]>(portfolioSections);
   const [interviews, setInterviews] = useState<InterviewLog[]>(seedInterviews);
   const [iterations, setIterations] =
     useState<IterationEvent[]>(seedIterations);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>(seedFeedbacks);
   const [evidence, setEvidence] = useState<EvidenceCard[]>([]);
+
+  // 产出 output(由 AI 从录入生成,可手动微调)
+  const [sections, setSections] =
+    useState<PortfolioSection[]>(portfolioSections);
+  const [capabilities, setCapabilities] =
+    useState<Capability[]>(seedCapabilities);
+  const [digest, setDigest] = useState<DigestContent>(seedDigest);
 
   function addEntry(entry: LogEntry) {
     setEntries((prev) => [entry, ...prev]);
@@ -57,6 +75,16 @@ export function App() {
       prev.map((s, i) => (i === index ? { ...s, body } : s)),
     );
   }
+
+  // 当前所有录入 → 喂给生成器(Phase 2 换成 LLM)
+  const genInput = () => ({
+    student,
+    project,
+    entries,
+    interviews,
+    iterations,
+    feedbacks,
+  });
 
   return (
     <LangProvider>
@@ -99,6 +127,7 @@ export function App() {
               <Portfolio
                 sections={sections}
                 onUpdateSection={updateSection}
+                onRegenerate={() => setSections(generatePortfolio(genInput()))}
                 interviews={interviews}
                 iterations={iterations}
                 feedbacks={feedbacks}
@@ -112,8 +141,18 @@ export function App() {
                 }
               />
             )}
-            {tab === "report" && <GrowthReport />}
-            {tab === "digest" && <ParentDigest />}
+            {tab === "report" && (
+              <GrowthReport
+                capabilities={capabilities}
+                onRegenerate={() => setCapabilities(generateReport(genInput()))}
+              />
+            )}
+            {tab === "digest" && (
+              <ParentDigest
+                digest={digest}
+                onRegenerate={() => setDigest(generateDigest(genInput()))}
+              />
+            )}
           </main>
 
           <Footer />

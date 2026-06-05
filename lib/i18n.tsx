@@ -24,6 +24,15 @@ export const STR: Record<string, Entry> = {
   copy: { zh: "复制", en: "Copy" },
   copied: { zh: "已复制", en: "Copied" },
 
+  // input / output groups + AI generate
+  grp_input: { zh: "录入", en: "Input" },
+  grp_output: { zh: "产出 · AI", en: "Output · AI" },
+  ai_output_note: {
+    zh: "AI 产出 · 由你的录入自动生成,可手动微调",
+    en: "AI output · generated from your inputs, editable",
+  },
+  ai_generate: { zh: "由 AI 生成", en: "Generate with AI" },
+
   // tabs
   tab_timeline: { zh: "成长时间线", en: "Timeline" },
   tab_capture: { zh: "过程记录", en: "Process Log" },

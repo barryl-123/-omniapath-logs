@@ -5,6 +5,7 @@ import { Pencil } from "lucide-react";
 import { project } from "@/data/seed";
 import { MetricChip } from "./MetricChip";
 import { EvidenceBlock } from "./EvidenceBlock";
+import { GenerateBar } from "./GenerateBar";
 import { useLang } from "@/lib/i18n";
 import type {
   InterviewLog,
@@ -25,6 +26,7 @@ const SRC_KEY: Record<string, string> = {
 export function Portfolio({
   sections,
   onUpdateSection,
+  onRegenerate,
   interviews,
   iterations,
   feedbacks,
@@ -35,6 +37,7 @@ export function Portfolio({
 }: {
   sections: PortfolioSection[];
   onUpdateSection: (index: number, body: string) => void;
+  onRegenerate: () => void;
   interviews: InterviewLog[];
   iterations: IterationEvent[];
   feedbacks: FeedbackItem[];
@@ -48,6 +51,7 @@ export function Portfolio({
 
   return (
     <div>
+      <GenerateBar onRegenerate={onRegenerate} />
       <div className="border-b border-brand-line pb-5">
         <h2 className="text-xl font-semibold text-brand-ink">{project.name}</h2>
         <p className="mt-1.5 text-[15px] text-brand-gray">{project.tagline}</p>

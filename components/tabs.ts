@@ -1,9 +1,11 @@
 export type TabKey = "timeline" | "capture" | "portfolio" | "report" | "digest";
+export type TabGroup = "input" | "output";
 
-export const TABS: { key: TabKey; label: string }[] = [
-  { key: "timeline", label: "成长时间线" },
-  { key: "capture", label: "过程记录" },
-  { key: "portfolio", label: "作品集" },
-  { key: "report", label: "成长报告" },
-  { key: "digest", label: "家长周报" },
+// 前两个 = 录入(input);后三个 = AI 产出(output)
+export const TABS: { key: TabKey; group: TabGroup }[] = [
+  { key: "timeline", group: "input" },
+  { key: "capture", group: "input" },
+  { key: "portfolio", group: "output" },
+  { key: "report", group: "output" },
+  { key: "digest", group: "output" },
 ];
