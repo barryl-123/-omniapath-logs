@@ -5,7 +5,15 @@ import { EntryCard } from "./EntryCard";
 import { useLang } from "@/lib/i18n";
 
 // 成长时间线:最新在上
-export function Timeline({ entries }: { entries: LogEntry[] }) {
+export function Timeline({
+  entries,
+  onUpdate,
+  onDelete,
+}: {
+  entries: LogEntry[];
+  onUpdate: (e: LogEntry) => void;
+  onDelete: (id: string) => void;
+}) {
   const { t } = useLang();
   if (entries.length === 0) {
     return (
@@ -22,6 +30,8 @@ export function Timeline({ entries }: { entries: LogEntry[] }) {
           key={entry.id}
           entry={entry}
           isLast={i === entries.length - 1}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
         />
       ))}
     </ol>

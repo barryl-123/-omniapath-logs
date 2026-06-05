@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Languages } from "lucide-react";
+import { Languages, ArrowUpRight } from "lucide-react";
 import { student, project } from "@/data/seed";
 import { useLang } from "@/lib/i18n";
 
-// 真实 OMNIAPATH logo + 当前学生信息行 + 中英切换(一个 button)
+// 真实 OMNIAPATH logo + 当前学生信息 + 可点击的项目 button + 中英切换
 export function Header() {
   const { lang, toggle, t } = useLang();
 
@@ -24,11 +24,22 @@ export function Header() {
             />
             <span className="text-sm text-brand-gray">{t("brand_sub")}</span>
           </div>
-          <p className="mt-2.5 text-sm text-brand-gray">
-            {lang === "zh"
-              ? `${student.name} · ${student.age} 岁 · ${student.program} · 项目「${project.name}」`
-              : `${student.name} · ${student.age} · ${student.program} · Project "${project.name}"`}
-          </p>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            <span className="text-sm text-brand-gray">
+              {lang === "zh"
+                ? `${student.name} · ${student.age} 岁 · ${student.program}`
+                : `${student.name} · ${student.age} · ${student.program}`}
+            </span>
+            {/* 项目 button —— 点进 burbur 工具 */}
+            <a
+              href="/burbur"
+              className="inline-flex items-center gap-1 rounded-[4px] border border-brand-line bg-brand-tint px-2 py-0.5 text-[13px] font-medium text-brand-blue transition-colors hover:border-brand-blue hover:bg-brand-blue hover:text-white"
+            >
+              {t("project_label")} · {project.name}
+              <ArrowUpRight size={13} strokeWidth={2} />
+            </a>
+          </div>
         </div>
 
         <button

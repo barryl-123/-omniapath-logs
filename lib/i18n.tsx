@@ -9,6 +9,7 @@ type Entry = { zh: string; en: string };
 // 界面文案(chrome)中英对照。学生填写的内容(seed / 用户输入)不在此翻译。
 export const STR: Record<string, Entry> = {
   brand_sub: { zh: "Logs · 成长记录", en: "Logs · Growth Record" },
+  project_label: { zh: "项目", en: "Project" },
 
   // tabs
   tab_timeline: { zh: "成长时间线", en: "Timeline" },

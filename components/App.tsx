@@ -40,10 +40,19 @@ export function App() {
     setEntries((prev) => [entry, ...prev]);
     setTab("timeline");
   }
+  function updateEntry(updated: LogEntry) {
+    setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+  }
+  function deleteEntry(id: string) {
+    setEntries((prev) => prev.filter((e) => e.id !== id));
+  }
 
   return (
     <LangProvider>
       <div className="flex min-h-screen flex-col">
+        {/* OMNIAPATH 品牌强调条 */}
+        <div className="h-1 bg-brand-blue" aria-hidden />
+
         <Header />
         <TabNav active={tab} onChange={setTab} />
 
@@ -51,7 +60,11 @@ export function App() {
           {tab === "timeline" && (
             <div className="space-y-8">
               <Composer onAdd={addEntry} />
-              <Timeline entries={entries} />
+              <Timeline
+                entries={entries}
+                onUpdate={updateEntry}
+                onDelete={deleteEntry}
+              />
             </div>
           )}
           {tab === "capture" && (
