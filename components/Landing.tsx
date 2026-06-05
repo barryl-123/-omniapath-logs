@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SiteNav } from "./SiteNav";
 import {
   Tent,
   ArrowRight,
@@ -39,27 +40,7 @@ const RECORDS = [
 export function Landing() {
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="h-1 bg-brand-blue" aria-hidden />
-
-      {/* top bar */}
-      <header className="border-b border-brand-line">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Image
-            src="/omniapath-logo.png"
-            alt="OMNIAPATH"
-            width={860}
-            height={168}
-            priority
-            className="h-7 w-auto"
-          />
-          <Link
-            href="/app"
-            className="text-sm text-brand-gray transition-colors hover:text-brand-ink"
-          >
-            进入工作台 →
-          </Link>
-        </div>
-      </header>
+      <SiteNav />
 
       <main className="flex-1">
         {/* hero */}

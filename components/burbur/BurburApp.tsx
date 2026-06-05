@@ -8,6 +8,7 @@ import {
   type Customer,
   type Meeting,
 } from "@/data/burbur";
+import { SiteNav } from "@/components/SiteNav";
 
 type Tab = "today" | "customers" | "meetings";
 
@@ -76,22 +77,15 @@ export function BurburApp() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <SiteNav />
       {/* header */}
       <header className="border-b border-brand-line">
         <div className="mx-auto max-w-3xl px-5 py-5 sm:px-8">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold tracking-tight text-brand-blue">
-                burbur
-              </span>
-              <span className="text-sm text-brand-gray">闭环工作流</span>
-            </div>
-            <a
-              href="/"
-              className="text-[13px] text-brand-gray transition-colors hover:text-brand-ink"
-            >
-              ← OMNIAPATH Logs
-            </a>
+          <div className="flex items-baseline gap-2">
+            <span className="text-lg font-bold tracking-tight text-brand-blue">
+              burbur
+            </span>
+            <span className="text-sm text-brand-gray">闭环工作流</span>
           </div>
           <p className="mt-1.5 text-sm text-brand-gray">
             客户信息和每次 meeting 对话都存得下、找得到,output 自动驱动下一步。

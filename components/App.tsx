@@ -13,6 +13,7 @@ import { GrowthReport } from "./GrowthReport";
 import { ParentDigest } from "./ParentDigest";
 import { PublicView } from "./PublicView";
 import { JourneyProgress } from "./JourneyProgress";
+import { SiteNav } from "./SiteNav";
 import { type TabKey } from "./tabs";
 import {
   student,
@@ -100,9 +101,7 @@ export function App() {
         />
       ) : (
         <div className="flex min-h-screen flex-col">
-          {/* OMNIAPATH 品牌强调条 */}
-          <div className="h-1 bg-brand-blue" aria-hidden />
-
+          <SiteNav />
           <Header onBuildInPublic={() => setMode("public")} />
           <TabNav active={tab} onChange={setTab} />
 
