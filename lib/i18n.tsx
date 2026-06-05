@@ -8,7 +8,7 @@ type Entry = { zh: string; en: string };
 
 // 界面文案(chrome)中英对照。学生填写的内容(seed / 用户输入)不在此翻译。
 export const STR: Record<string, Entry> = {
-  brand_sub: { zh: "Logs · 成长记录", en: "Logs · Growth Record" },
+  brand_sub: { zh: "Founder Journey · 创业旅程", en: "Founder Journey" },
   project_label: { zh: "项目", en: "Project" },
 
   // build in public
@@ -32,6 +32,17 @@ export const STR: Record<string, Entry> = {
     en: "AI output · generated from your inputs, editable",
   },
   ai_generate: { zh: "由 AI 生成", en: "Generate with AI" },
+
+  // founder journey progress
+  journey_title: {
+    zh: "Founder Journey · 创业旅程进度",
+    en: "Founder Journey progress",
+  },
+  journey_done: { zh: "已完成 {x} / {n} 步", en: "{x} of {n} milestones" },
+  cnt_interviews: { zh: "访谈", en: "interviews" },
+  cnt_iterations: { zh: "迭代", en: "iterations" },
+  cnt_feedback: { zh: "反馈", en: "feedback" },
+  cnt_entries: { zh: "记录", en: "entries" },
 
   // tabs
   tab_timeline: { zh: "成长时间线", en: "Timeline" },

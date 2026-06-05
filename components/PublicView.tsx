@@ -5,17 +5,30 @@ import Image from "next/image";
 import { ArrowLeft, Link as LinkIcon, Check, Globe } from "lucide-react";
 import { student, project } from "@/data/seed";
 import { MetricChip } from "./MetricChip";
+import { JourneyProgress } from "./JourneyProgress";
 import { useLang } from "@/lib/i18n";
-import type { LogEntry, PortfolioSection } from "@/data/types";
+import type {
+  LogEntry,
+  PortfolioSection,
+  InterviewLog,
+  IterationEvent,
+  FeedbackItem,
+} from "@/data/types";
 
 // Build in Public:干净的单列、只读、可分享的公开页 —— 让更多人看到 Yeyang 在 build 什么。
 export function PublicView({
   entries,
   sections,
+  interviews,
+  iterations,
+  feedbacks,
   onExit,
 }: {
   entries: LogEntry[];
   sections: PortfolioSection[];
+  interviews: InterviewLog[];
+  iterations: IterationEvent[];
+  feedbacks: FeedbackItem[];
   onExit: () => void;
 }) {
   const { t, lang } = useLang();
@@ -92,6 +105,17 @@ export function PublicView({
               t("copy")
             )}
           </button>
+        </div>
+
+        {/* founder journey progress(家长 / 外人一眼看到进展)*/}
+        <div className="mt-8">
+          <JourneyProgress
+            project={project}
+            entries={entries}
+            interviews={interviews}
+            iterations={iterations}
+            feedbacks={feedbacks}
+          />
         </div>
 
         {/* outcomes */}

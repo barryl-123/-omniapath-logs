@@ -8,9 +8,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OMNIAPATH Logs · 成长记录",
+  title: "OMNIAPATH · Founder Journey",
   description:
-    "面向青少年的 build-in-public 成长记录平台 — 学生记录项目进展,沉淀成一条成长时间线和一份作品集。",
+    "OMNIAPATH Founder Journey — 学生创业旅程的过程式 ePortfolio:记录(input)→ 证据 → AI 产出(output)。",
 };
 
 export default function RootLayout({

@@ -12,6 +12,7 @@ import { Portfolio } from "./Portfolio";
 import { GrowthReport } from "./GrowthReport";
 import { ParentDigest } from "./ParentDigest";
 import { PublicView } from "./PublicView";
+import { JourneyProgress } from "./JourneyProgress";
 import { type TabKey } from "./tabs";
 import {
   student,
@@ -92,6 +93,9 @@ export function App() {
         <PublicView
           entries={entries}
           sections={sections}
+          interviews={interviews}
+          iterations={iterations}
+          feedbacks={feedbacks}
           onExit={() => setMode("private")}
         />
       ) : (
@@ -105,6 +109,13 @@ export function App() {
           <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
             {tab === "timeline" && (
               <div className="space-y-8">
+                <JourneyProgress
+                  project={project}
+                  entries={entries}
+                  interviews={interviews}
+                  iterations={iterations}
+                  feedbacks={feedbacks}
+                />
                 <Composer onAdd={addEntry} />
                 <Timeline
                   entries={entries}
