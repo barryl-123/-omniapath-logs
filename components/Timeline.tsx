@@ -2,9 +2,10 @@
 
 import type { LogEntry } from "@/data/types";
 import { EntryCard } from "./EntryCard";
+import { Reveal } from "./Reveal";
 import { useLang } from "@/lib/i18n";
 
-// 成长时间线:最新在上
+// 成长时间线:最新在上;每条入场浮现(living path)
 export function Timeline({
   entries,
   onUpdate,
@@ -24,16 +25,17 @@ export function Timeline({
   }
 
   return (
-    <ol>
+    <div>
       {entries.map((entry, i) => (
-        <EntryCard
-          key={entry.id}
-          entry={entry}
-          isLast={i === entries.length - 1}
-          onUpdate={onUpdate}
-          onDelete={onDelete}
-        />
+        <Reveal key={entry.id}>
+          <EntryCard
+            entry={entry}
+            isLast={i === entries.length - 1}
+            onUpdate={onUpdate}
+            onDelete={onDelete}
+          />
+        </Reveal>
       ))}
-    </ol>
+    </div>
   );
 }

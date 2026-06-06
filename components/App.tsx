@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LangProvider } from "@/lib/i18n";
+import { Trophy } from "lucide-react";
+import { LangProvider, useLang } from "@/lib/i18n";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { TabNav } from "./TabNav";
@@ -12,9 +13,8 @@ import { Portfolio } from "./Portfolio";
 import { GrowthReport } from "./GrowthReport";
 import { ParentDigest } from "./ParentDigest";
 import { PublicView } from "./PublicView";
-import { JourneyProgress } from "./JourneyProgress";
 import { GrowthProgress } from "./GrowthProgress";
-import { StreakNudge } from "./StreakNudge";
+import { PathProgress } from "./PathProgress";
 import { SiteNav } from "./SiteNav";
 import { type TabKey } from "./tabs";
 import {
@@ -48,6 +48,7 @@ import type {
 export function App() {
   const [mode, setMode] = useState<"private" | "public">("private");
   const [tab, setTab] = useState<TabKey>("timeline");
+  const [celebrate, setCelebrate] = useState(false);
 
   // 录入 input
   const [entries, setEntries] = useState<LogEntry[]>(seedEntries);
@@ -67,6 +68,10 @@ export function App() {
   function addEntry(entry: LogEntry) {
     setEntries((prev) => [entry, ...prev]);
     setTab("timeline");
+    if (entry.type === "milestone") {
+      setCelebrate(true);
+      window.setTimeout(() => setCelebrate(false), 1800);
+    }
   }
   function updateEntry(updated: LogEntry) {
     setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
@@ -103,27 +108,21 @@ export function App() {
         />
       ) : (
         <div className="flex min-h-screen flex-col">
+          <CelebrationToast show={celebrate} />
           <SiteNav />
           <Header onBuildInPublic={() => setMode("public")} />
           <TabNav active={tab} onChange={setTab} />
 
           <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
             {tab === "timeline" && (
-              <div className="space-y-8">
-                <StreakNudge
+              <div className="space-y-6">
+                <PathProgress
                   project={project}
                   entries={entries}
                   interviews={interviews}
                   iterations={iterations}
                   feedbacks={feedbacks}
                   onOpen={() => setTab("progress")}
-                />
-                <JourneyProgress
-                  project={project}
-                  entries={entries}
-                  interviews={interviews}
-                  iterations={iterations}
-                  feedbacks={feedbacks}
                 />
                 <Composer
                   onAdd={addEntry}
@@ -194,5 +193,21 @@ export function App() {
         </div>
       )}
     </LangProvider>
+  );
+}
+
+function CelebrationToast({ show }: { show: boolean }) {
+  const { t } = useLang();
+  if (!show) return null;
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4"
+      style={{ animation: "op-toast .4s ease both" }}
+    >
+      <div className="inline-flex items-center gap-2 rounded-full bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-lg">
+        <Trophy size={15} strokeWidth={2} />
+        {t("cel_milestone")}
+      </div>
+    </div>
   );
 }

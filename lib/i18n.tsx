@@ -128,6 +128,12 @@ export const STR: Record<string, Entry> = {
   nd_streak: { zh: "已连续记录 {x} 天", en: "{x}-day logging streak" },
   nd_open: { zh: "看成长进度", en: "View progress" },
 
+  // 桌面 living-path(对齐移动版 /path)
+  pp_toward: { zh: "通往第一个付费用户", en: "To your first paying user" },
+  pp_streak: { zh: "连续 {x} 天", en: "{x}-day streak" },
+  pp_nodes: { zh: "{x} / {n} 个关键节点", en: "{x} / {n} key milestones" },
+  cel_milestone: { zh: "里程碑达成", en: "Milestone reached" },
+
   // composer → portfolio 打通
   cmp_add_media: { zh: "图片 / 视频", en: "Image / video" },
   cmp_sink_to: { zh: "沉淀到作品集", en: "Save to portfolio" },

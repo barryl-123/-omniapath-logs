@@ -1,11 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import {
+  Pencil,
+  Trash2,
+  Lightbulb,
+  Target,
+  RefreshCw,
+  Trophy,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import type { EntryType, LogEntry } from "@/data/types";
 import { ENTRY_TYPE_ORDER } from "@/data/labels";
 import { MetricChip } from "./MetricChip";
 import { useLang } from "@/lib/i18n";
+
+const TYPE_ICON: Record<EntryType, LucideIcon> = {
+  idea: Lightbulb,
+  progress: Target,
+  iterate: RefreshCw,
+  milestone: Trophy,
+  review: Sparkles,
+};
 
 // 一条记录:时间线轨道 + 内容,可编辑 / 删除。
 export function EntryCard({
@@ -22,23 +39,28 @@ export function EntryCard({
   const { t } = useLang();
   const [editing, setEditing] = useState(false);
   const isMilestone = entry.type === "milestone";
+  const Icon = TYPE_ICON[entry.type];
 
   return (
-    <li className="relative flex gap-4 pb-8 last:pb-0">
-      {/* 轨道 */}
-      <div className="relative flex w-3 flex-none justify-center">
+    <div className="relative flex gap-4 pb-8 last:pb-0">
+      {/* 轨道:类型图标节点 */}
+      <div className="relative flex w-7 flex-none justify-center">
         {!isLast && (
           <span
-            className="absolute top-2 bottom-0 left-1/2 w-px -translate-x-1/2 bg-brand-line"
+            className="absolute top-7 bottom-0 left-1/2 w-px -translate-x-1/2 bg-brand-line"
             aria-hidden
           />
         )}
         <span
-          className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white ${
-            isMilestone ? "bg-brand-blue" : "bg-brand-gray"
+          className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full ring-4 ring-white ${
+            isMilestone
+              ? "motion-pulse bg-brand-blue text-white"
+              : "border border-brand-line bg-white text-brand-gray"
           }`}
           aria-hidden
-        />
+        >
+          <Icon size={14} strokeWidth={1.9} />
+        </span>
       </div>
 
       {/* 内容 */}
@@ -115,7 +137,7 @@ export function EntryCard({
           </>
         )}
       </div>
-    </li>
+    </div>
   );
 }
 
