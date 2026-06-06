@@ -125,6 +125,8 @@ export const STR: Record<string, Entry> = {
     zh: "把最近一条反馈变成一次具体迭代",
     en: "Turn your latest feedback into a concrete iteration",
   },
+  nd_streak: { zh: "已连续记录 {x} 天", en: "{x}-day logging streak" },
+  nd_open: { zh: "看成长进度", en: "View progress" },
 
   // growth report
   report_note: {

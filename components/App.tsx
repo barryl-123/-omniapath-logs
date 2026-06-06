@@ -14,6 +14,7 @@ import { ParentDigest } from "./ParentDigest";
 import { PublicView } from "./PublicView";
 import { JourneyProgress } from "./JourneyProgress";
 import { GrowthProgress } from "./GrowthProgress";
+import { StreakNudge } from "./StreakNudge";
 import { SiteNav } from "./SiteNav";
 import { type TabKey } from "./tabs";
 import {
@@ -109,6 +110,14 @@ export function App() {
           <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8">
             {tab === "timeline" && (
               <div className="space-y-8">
+                <StreakNudge
+                  project={project}
+                  entries={entries}
+                  interviews={interviews}
+                  iterations={iterations}
+                  feedbacks={feedbacks}
+                  onOpen={() => setTab("progress")}
+                />
                 <JourneyProgress
                   project={project}
                   entries={entries}

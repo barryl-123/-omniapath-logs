@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 const NAV = [
   { href: "/", label: "首页" },
   { href: "/app", label: "Founder Journey" },
+  { href: "/feed", label: "动态" },
   { href: "/burbur", label: "burbur" },
 ];
 
