@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useMemo, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { project, seedEntries } from "@/data/seed";
 
@@ -60,6 +60,36 @@ export function CreationGlobe() {
 
   const orbit = [...joined, ...ORBIT_SEED];
   const total = orbit.length + 1;
+  const selIdx = orbit.indexOf(selected);
+
+  // 位置 + 最近邻连线(bubble 之间互相交互的网)
+  const { positions, webPairs } = useMemo(() => {
+    const pos = orbit.map((_, i) => orbitPos(i));
+    const pairs: [number, number][] = [];
+    const seen = new Set<string>();
+    pos.forEach((p, i) => {
+      let best = -1;
+      let bestD = Infinity;
+      pos.forEach((q, j) => {
+        if (i === j) return;
+        const d = (p.left - q.left) ** 2 + (p.top - q.top) ** 2;
+        if (d < bestD) {
+          bestD = d;
+          best = j;
+        }
+      });
+      if (best >= 0) {
+        const k = i < best ? `${i}-${best}` : `${best}-${i}`;
+        if (!seen.has(k)) {
+          seen.add(k);
+          pairs.push([i, best]);
+        }
+      }
+    });
+    return { positions: pos, webPairs: pairs };
+    // 位置只取决于数量
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orbit.length]);
 
   function join(e: FormEvent) {
     e.preventDefault();
@@ -89,65 +119,91 @@ export function CreationGlobe() {
         </p>
 
         <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_340px]">
-          {/* 创作地球 */}
-          <div className="relative mx-auto aspect-square w-full max-w-[460px]">
-            {/* 轨道环 */}
-            <div className="absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
-            <div className="absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
+          {/* 创作地球(自转,hover 暂停) */}
+          <div className="galaxy relative mx-auto aspect-square w-full max-w-[460px]">
+            {/* 核心光晕 */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[44%] w-[44%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-tint blur-2xl" />
 
-            {/* 连接线(以 Yeyang 为中枢) */}
-            <svg
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full"
-              aria-hidden
-            >
-              {orbit.map((b, i) => {
-                const p = orbitPos(i);
-                return (
+            {/* 轨道环 */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
+            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
+
+            {/* 旋转层:连线 + 轨道 bubble */}
+            <div className="galaxy-rotor absolute inset-0">
+              {/* 连接线:核心枢纽 + bubble 互连网 */}
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="absolute inset-0 h-full w-full"
+                aria-hidden
+              >
+                {positions.map((p, i) => (
                   <line
-                    key={`${b.name}-${i}`}
+                    key={`hub-${i}`}
                     x1="50"
                     y1="50"
                     x2={p.left}
                     y2={p.top}
                     stroke="#0046e0"
-                    strokeOpacity="0.12"
-                    strokeWidth="0.3"
+                    strokeOpacity={i === selIdx ? 0.55 : 0.07}
+                    strokeWidth={i === selIdx ? 0.55 : 0.22}
                   />
+                ))}
+                {webPairs.map(([a, b], i) => {
+                  const pa = positions[a];
+                  const pb = positions[b];
+                  const hot = a === selIdx || b === selIdx;
+                  return (
+                    <line
+                      key={`web-${i}`}
+                      x1={pa.left}
+                      y1={pa.top}
+                      x2={pb.left}
+                      y2={pb.top}
+                      stroke="#0046e0"
+                      strokeOpacity={hot ? 0.4 : 0.16}
+                      strokeWidth={hot ? 0.4 : 0.3}
+                    />
+                  );
+                })}
+              </svg>
+
+              {/* 轨道上的 builder(反向自转保持正立) */}
+              {orbit.map((b, i) => {
+                const p = positions[i];
+                const size = Math.max(34, 50 - i * 1.3);
+                return (
+                  <div
+                    key={`${b.name}-${i}`}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: `${p.left}%`, top: `${p.top}%` }}
+                  >
+                    <div className="galaxy-counter">
+                      <BubbleNode
+                        b={b}
+                        size={size}
+                        delay={(i % 6) * 0.4}
+                        selected={selected === b}
+                        onSelect={() => setSelected(b)}
+                      />
+                    </div>
+                  </div>
                 );
               })}
-            </svg>
+            </div>
 
-            {/* 中心:Yeyang / burbur */}
-            <BubbleNode
-              b={FEATURED}
-              size={78}
-              left={50}
-              top={50}
-              delay={0}
-              center
-              selected={selected.name === FEATURED.name}
-              onSelect={() => setSelected(FEATURED)}
-            />
-
-            {/* 轨道上的 builder */}
-            {orbit.map((b, i) => {
-              const p = orbitPos(i);
-              const size = Math.max(34, 50 - i * 1.3);
-              return (
-                <BubbleNode
-                  key={`${b.name}-${i}`}
-                  b={b}
-                  size={size}
-                  left={p.left}
-                  top={p.top}
-                  delay={(i % 6) * 0.4}
-                  selected={selected === b}
-                  onSelect={() => setSelected(b)}
-                />
-              );
-            })}
+            {/* 中心:Yeyang / burbur(固定不转 + 脉冲光环) */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <span className="pointer-events-none absolute left-1/2 top-1/2 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-blue/15" />
+              <BubbleNode
+                b={FEATURED}
+                size={78}
+                delay={0}
+                center
+                selected={selected.name === FEATURED.name}
+                onSelect={() => setSelected(FEATURED)}
+              />
+            </div>
           </div>
 
           {/* 公开页直接嵌在首页 */}
@@ -171,7 +227,7 @@ export function CreationGlobe() {
           </button>
         </form>
         <p className="mt-2 text-xs text-brand-gray">
-          原型演示:真实登录 + 持久化在 Phase 2(Supabase)。
+          鼠标移到地球上可暂停旋转。原型演示:真实登录 + 持久化在 Phase 2(Supabase)。
         </p>
       </div>
     </section>
@@ -181,8 +237,6 @@ export function CreationGlobe() {
 function BubbleNode({
   b,
   size,
-  left,
-  top,
   delay,
   selected,
   center,
@@ -190,8 +244,6 @@ function BubbleNode({
 }: {
   b: Builder;
   size: number;
-  left: number;
-  top: number;
   delay: number;
   selected: boolean;
   center?: boolean;
@@ -200,34 +252,33 @@ function BubbleNode({
   const labelAlways = center || b.you || selected;
   return (
     <div
-      className="absolute -translate-x-1/2 -translate-y-1/2"
-      style={{ left: `${left}%`, top: `${top}%` }}
+      style={{
+        animation: `bobble ${center ? 6 : 4.5}s ease-in-out ${delay}s infinite`,
+      }}
     >
-      <div style={{ animation: `bobble ${center ? 6 : 4.5}s ease-in-out ${delay}s infinite` }}>
-        <button
-          type="button"
-          onClick={onSelect}
-          title={`${b.name} · ${b.project}`}
-          className={`group relative flex items-center justify-center rounded-full font-bold text-white shadow-md transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
-            selected ? "ring-2 ring-brand-blue ring-offset-2" : ""
+      <button
+        type="button"
+        onClick={onSelect}
+        title={`${b.name} · ${b.project}`}
+        className={`group relative flex items-center justify-center rounded-full font-bold text-white shadow-md transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
+          selected ? "ring-2 ring-brand-blue ring-offset-2" : ""
+        }`}
+        style={{
+          width: size,
+          height: size,
+          backgroundColor: colorOf(b.name),
+          fontSize: size * 0.34,
+        }}
+      >
+        {initial(b.name)}
+        <span
+          className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-brand-ink transition-opacity ${
+            labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
           }`}
-          style={{
-            width: size,
-            height: size,
-            backgroundColor: colorOf(b.name),
-            fontSize: size * 0.34,
-          }}
         >
-          {initial(b.name)}
-          <span
-            className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-brand-ink transition-opacity ${
-              labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
-          >
-            {b.you ? "你" : b.name}
-          </span>
-        </button>
-      </div>
+          {b.you ? "你" : b.name}
+        </span>
+      </button>
     </div>
   );
 }

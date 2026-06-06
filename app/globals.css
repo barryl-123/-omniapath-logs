@@ -35,3 +35,39 @@ body {
     transform: translateY(-6px);
   }
 }
+
+/* 创作地球:整体缓慢自转,hover 暂停;bubble 反向自转保持正立 */
+@keyframes galaxy-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes galaxy-spin-rev {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.galaxy-rotor {
+  animation: galaxy-spin 90s linear infinite;
+  transform-origin: 50% 50%;
+}
+.galaxy-counter {
+  animation: galaxy-spin-rev 90s linear infinite;
+  transform-origin: 50% 50%;
+}
+.galaxy:hover .galaxy-rotor,
+.galaxy:hover .galaxy-counter {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-rotor,
+  .galaxy-counter {
+    animation: none !important;
+  }
+}
