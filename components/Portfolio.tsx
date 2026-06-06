@@ -5,6 +5,7 @@ import { Pencil, CheckCircle2 } from "lucide-react";
 import { project, student } from "@/data/seed";
 import { EvidenceBlock } from "./EvidenceBlock";
 import { GenerateBar } from "./GenerateBar";
+import { Reveal } from "./Reveal";
 import { useLang } from "@/lib/i18n";
 import type {
   InterviewLog,
@@ -114,10 +115,8 @@ export function Portfolio({
       {/* 章节卡片 */}
       <div className="mt-6 space-y-4">
         {sections.map((s, i) => (
-          <section
-            key={s.title}
-            className="rounded-lg border border-brand-line bg-white p-5 sm:p-6"
-          >
+          <Reveal key={s.title} delay={Math.min(i, 6) * 50}>
+            <section className="rounded-lg border border-brand-line bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-brand-tint text-[13px] font-bold tabular-nums text-brand-blue">
                 {String(i + 1).padStart(2, "0")}
@@ -246,7 +245,8 @@ export function Portfolio({
               onUpdate={onUpdateEvidence}
               onDelete={onDeleteEvidence}
             />
-          </section>
+            </section>
+          </Reveal>
         ))}
       </div>
     </div>

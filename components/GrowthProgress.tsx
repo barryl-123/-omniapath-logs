@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Flame, Check, Lock, Star, Target } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { computeMilestones, MILESTONE_LABELS, loggedDays } from "@/lib/journey";
+import { CountUp } from "./CountUp";
 import type {
   Project,
   LogEntry,
@@ -78,6 +79,13 @@ export function GrowthProgress({
     });
   const questDoneCount = quests.filter((q) => doneQuests.has(q.id)).length;
 
+  // 进度条从 0 填充(挂载后置真值,CSS transition 自动 tween)
+  const [grow, setGrow] = useState(false);
+  useEffect(() => {
+    const tm = setTimeout(() => setGrow(true), 80);
+    return () => clearTimeout(tm);
+  }, []);
+
   const fill = (k: string, x: number, n: number) =>
     t(k).replace("{x}", String(x)).replace("{n}", String(n));
 
@@ -102,9 +110,10 @@ export function GrowthProgress({
           </span>
         </div>
         <div className="mt-3 flex items-end gap-2">
-          <span className="text-3xl font-bold tabular-nums text-brand-blue">
-            {longest}
-          </span>
+          <CountUp
+            value={longest}
+            className="text-3xl font-bold tabular-nums text-brand-blue"
+          />
           <span className="pb-1 text-sm text-brand-gray">
             {t("pg_streak_unit")}
           </span>
@@ -133,8 +142,8 @@ export function GrowthProgress({
         </div>
         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-brand-line">
           <div
-            className="h-full rounded-full bg-brand-blue transition-all"
-            style={{ width: `${pathPct}%` }}
+            className="h-full rounded-full bg-brand-blue transition-all duration-700 ease-out"
+            style={{ width: grow ? `${pathPct}%` : "0%" }}
           />
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -145,11 +154,12 @@ export function GrowthProgress({
             return (
               <div
                 key={m.key}
-                className={`flex items-center gap-2.5 rounded-md border p-2.5 ${
+                style={{ animationDelay: `${i * 40}ms` }}
+                className={`motion-pop flex items-center gap-2.5 rounded-md border p-2.5 ${
                   m.done
                     ? "border-brand-blue/30 bg-brand-tint/40"
                     : "border-brand-line bg-white"
-                } ${isNext ? "ring-1 ring-brand-blue" : ""}`}
+                } ${isNext ? "motion-pulse" : ""}`}
               >
                 <span
                   className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${
@@ -203,8 +213,8 @@ export function GrowthProgress({
         </div>
         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-brand-line">
           <div
-            className="h-full rounded-full bg-brand-blue transition-all"
-            style={{ width: `${evPct}%` }}
+            className="h-full rounded-full bg-brand-blue transition-all duration-700 ease-out"
+            style={{ width: grow ? `${evPct}%` : "0%" }}
           />
         </div>
         <p className="mt-2 text-xs text-brand-gray">{t("pg_evidence_note")}</p>
@@ -256,7 +266,7 @@ export function GrowthProgress({
                 <button
                   type="button"
                   onClick={() => toggleQuest(q.id)}
-                  className="ml-auto flex-none whitespace-nowrap text-xs font-medium text-brand-gray transition-colors hover:text-brand-blue"
+                  className="tap ml-auto flex-none whitespace-nowrap text-xs font-medium text-brand-gray transition-colors hover:text-brand-blue"
                 >
                   {isDone ? t("pg_quest_done") : t("pg_mark_done")}
                 </button>

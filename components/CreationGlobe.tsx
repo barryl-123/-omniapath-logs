@@ -494,7 +494,7 @@ export function CreationGlobe() {
           <button
             type="submit"
             disabled={!name.trim()}
-            className="inline-flex flex-none items-center gap-1.5 bg-brand-blue px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+            className="tap inline-flex flex-none items-center gap-1.5 bg-brand-blue px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
           >
             找到我
             <ArrowRight size={16} strokeWidth={2} />

@@ -39,3 +39,70 @@ body {
     transition: none;
   }
 }
+
+/* 动效语言(Stanford×Instagram vibe):扁平但活,Linear/Vercel 手感。
+   入场动画都结束于可见态;降级 / 不可见环境用兜底显示,绝不把内容卡成隐形。 */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes goal-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--color-brand-blue),
+      0 0 0 0 rgba(0, 70, 224, 0);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px var(--color-brand-blue),
+      0 0 0 5px rgba(0, 70, 224, 0.14);
+  }
+}
+.motion-pop {
+  animation: pop-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.motion-pulse {
+  animation: goal-pulse 2.2s ease-in-out infinite;
+}
+.tap {
+  transition: transform 0.1s ease;
+}
+.tap:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.reveal {
+  opacity: 0;
+}
+.reveal.is-in {
+  animation: reveal-up 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-pop,
+  .motion-pulse,
+  .reveal.is-in {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+  }
+  .tap:active:not(:disabled) {
+    transform: none;
+  }
+}

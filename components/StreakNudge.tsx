@@ -42,7 +42,7 @@ export function StreakNudge({
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full items-center gap-2.5 rounded-lg border border-brand-line bg-brand-tint/40 px-4 py-2.5 text-left transition-colors hover:border-brand-blue/40"
+      className="tap flex w-full items-center gap-2.5 rounded-lg border border-brand-line bg-brand-tint/40 px-4 py-2.5 text-left transition-colors hover:border-brand-blue/40"
     >
       <Flame size={17} strokeWidth={2} className="flex-none text-brand-blue" />
       <span className="text-sm text-brand-ink">

@@ -12,6 +12,7 @@ import {
   type FeedMedia,
   type ReactionKind,
 } from "@/data/feed";
+import { Reveal } from "./Reveal";
 
 // Cohort 内部动态(Layer A/B/C 前端预览)。红线:cohort 内可见 / 鼓励反应非点赞 /
 // 导师可见 / 无公开链接·粉丝·排行。真实版需 Phase 2 后端 + 内容安全审核。前端 demo,不持久化。
@@ -153,7 +154,7 @@ export function CohortFeed() {
                 type="button"
                 onClick={publish}
                 disabled={!draft.trim() && !media}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand-blue px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+                className="tap inline-flex items-center gap-1.5 rounded-md bg-brand-blue px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
               >
                 发布
                 <Send size={14} strokeWidth={2} />
@@ -167,14 +168,15 @@ export function CohortFeed() {
 
         {/* 信息流 */}
         <div className="mt-5 space-y-5">
-          {posts.map((post) => (
-            <PostCard
-              key={post.id}
-              post={post}
-              mine={mine[post.id]}
-              countOf={countOf}
-              onReact={react}
-            />
+          {posts.map((post, i) => (
+            <Reveal key={post.id} delay={Math.min(i, 6) * 60}>
+              <PostCard
+                post={post}
+                mine={mine[post.id]}
+                countOf={countOf}
+                onReact={react}
+              />
+            </Reveal>
           ))}
         </div>
       </div>
@@ -292,7 +294,7 @@ function PostCard({
               key={r.kind}
               type="button"
               onClick={() => onReact(post.id, r.kind)}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
+              className={`tap inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
                 on
                   ? "border-brand-blue bg-brand-tint text-brand-blue"
                   : "border-brand-line text-brand-gray hover:border-brand-blue-light hover:text-brand-ink"

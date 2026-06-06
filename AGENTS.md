@@ -25,6 +25,8 @@ On 2026-06-04 Barry chose to skip the Supabase/login step for now ("先不管注
 
 **Design system (strict — OMNIAPATH brand v1.0):** brand palette only (tokens in `app/globals.css`), no emoji, no gradients, no other hues, radius ≤ 8px, generous whitespace, one deep-blue focus per view. 已展现 = blue tag; 发展中 = gray; milestone track dot = blue, others gray.
 
+**Vibe / motion north-star (`docs/DESIGN-vibe.md`, 2026-06-05): 「发的时候像 Instagram,沉淀出来像 Stanford」** (capture like Instagram, showcase like Stanford). A restrained, on-brand **motion layer** (Linear/Vercel feel — flat but alive) is pulled forward: `components/Reveal.tsx` (scroll fade-up via IntersectionObserver, **500ms safety fallback**), `components/CountUp.tsx` (number tick, safety-timeout fallback), + globals.css `pop-in` / `reveal-up` / `goal-pulse` / `.tap` (press). Applied: **成长进度** (streak count-up, progress bars fill-from-0, milestone chips pop-in staggered, 下一关 `motion-pulse`), **Portfolio sections + cohort-feed posts** (reveal-up), `.tap` on key CTAs. **Rule learned:** every entrance animation must resolve to the visible/default state, and JS-driven motion (Reveal/CountUp) needs a non-rAF fallback — otherwise the headless preview (`visibilityState:hidden` → rAF 0fps, throttled CSS anim) leaves content stuck invisible. The **Stanford-showcase** half = the portfolio redesign + My Path; the **Instagram social** half (video/feed) stays Phase 2 per `docs/SPEC-phase2-feed.md` (the `/feed` preview is the frontend-only stand-in). Color stays brand blue+white (wilder colors = brand-stretch, decide separately).
+
 <!-- BEGIN:nextjs-agent-rules -->
 ## Next.js 16 — breaking changes
 
