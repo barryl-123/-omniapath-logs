@@ -27,6 +27,8 @@ export function GrowthProgress({
   feedbacks,
   evidence,
   sections,
+  justUnlocked = [],
+  onSeen,
 }: {
   project: Project;
   entries: LogEntry[];
@@ -35,6 +37,8 @@ export function GrowthProgress({
   feedbacks: FeedbackItem[];
   evidence: EvidenceCard[];
   sections: PortfolioSection[];
+  justUnlocked?: string[];
+  onSeen?: () => void;
 }) {
   const { t, lang } = useLang();
 
@@ -85,6 +89,14 @@ export function GrowthProgress({
     const tm = setTimeout(() => setGrow(true), 80);
     return () => clearTimeout(tm);
   }, []);
+
+  // 「刚解锁」爆发展示一次后清除
+  useEffect(() => {
+    if (justUnlocked.length && onSeen) {
+      const tm = setTimeout(onSeen, 2600);
+      return () => clearTimeout(tm);
+    }
+  }, [justUnlocked, onSeen]);
 
   const fill = (k: string, x: number, n: number) =>
     t(k).replace("{x}", String(x)).replace("{n}", String(n));
@@ -151,6 +163,7 @@ export function GrowthProgress({
             const label = MILESTONE_LABELS[m.key]?.[lang] ?? m.key;
             const isGoal = m.key === "paying";
             const isNext = i === nextIdx;
+            const celebrating = justUnlocked.includes(m.key);
             return (
               <div
                 key={m.key}
@@ -159,10 +172,10 @@ export function GrowthProgress({
                   m.done
                     ? "border-brand-blue/30 bg-brand-tint/40"
                     : "border-brand-line bg-white"
-                } ${isNext ? "motion-pulse" : ""}`}
+                } ${isNext ? "motion-pulse" : ""} ${celebrating ? "ring-2 ring-brand-blue" : ""}`}
               >
                 <span
-                  className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${
+                  className={`relative flex h-6 w-6 flex-none items-center justify-center rounded-full ${
                     m.done
                       ? "bg-brand-blue text-white"
                       : isGoal
@@ -170,6 +183,15 @@ export function GrowthProgress({
                         : "bg-brand-line text-brand-gray"
                   }`}
                 >
+                  {celebrating && (
+                    <>
+                      <span className="op-burst absolute inset-0 rounded-full border-2 border-brand-blue" />
+                      <span
+                        className="op-burst absolute inset-0 rounded-full border-2 border-brand-blue-light"
+                        style={{ animationDelay: "0.18s" }}
+                      />
+                    </>
+                  )}
                   {m.done ? (
                     <Check size={13} strokeWidth={2.5} />
                   ) : isGoal ? (
@@ -185,16 +207,19 @@ export function GrowthProgress({
                 >
                   {label}
                 </span>
-                {isGoal && (
+                {celebrating ? (
+                  <span className="ml-auto flex-none rounded-[4px] bg-brand-blue px-1.5 py-0.5 text-[10px] font-medium text-white">
+                    {t("pg_unlocked")}
+                  </span>
+                ) : isGoal ? (
                   <span className="ml-auto flex-none rounded-[4px] bg-brand-blue px-1.5 py-0.5 text-[10px] font-medium text-white">
                     {t("pg_goal")}
                   </span>
-                )}
-                {isNext && !isGoal && (
+                ) : isNext ? (
                   <span className="ml-auto flex-none text-[10px] font-medium text-brand-blue">
                     {t("pg_next")}
                   </span>
-                )}
+                ) : null}
               </div>
             );
           })}

@@ -100,6 +100,7 @@ export const STR: Record<string, Entry> = {
   pg_path_done: { zh: "{x} / {n} 关已解锁", en: "{x} / {n} unlocked" },
   pg_goal: { zh: "终点", en: "Goal" },
   pg_next: { zh: "下一关", en: "Next" },
+  pg_unlocked: { zh: "刚解锁", en: "Just unlocked" },
   pg_evidence: { zh: "证据完整度", en: "Evidence completeness" },
   pg_evidence_done: {
     zh: "{x} / {n} 个章节已有证据",

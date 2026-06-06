@@ -33,6 +33,7 @@ import {
   generateReport,
   generateDigest,
 } from "@/lib/insights";
+import { computeMilestones, MILESTONE_LABELS } from "@/lib/journey";
 import type {
   LogEntry,
   InterviewLog,
@@ -49,6 +50,8 @@ export function App() {
   const [mode, setMode] = useState<"private" | "public">("private");
   const [tab, setTab] = useState<TabKey>("timeline");
   const [celebrate, setCelebrate] = useState(false);
+  const [celebrateKey, setCelebrateKey] = useState<string | null>(null);
+  const [justUnlocked, setJustUnlocked] = useState<string[]>([]);
 
   // 录入 input
   const [entries, setEntries] = useState<LogEntry[]>(seedEntries);
@@ -66,11 +69,34 @@ export function App() {
   const [digest, setDigest] = useState<DigestContent>(seedDigest);
 
   function addEntry(entry: LogEntry) {
-    setEntries((prev) => [entry, ...prev]);
+    const next = [entry, ...entries];
+    // 记一条 → 比对里程碑前后,找出「刚解锁」的关卡(联动成长进度)
+    const before = computeMilestones({
+      project,
+      entries,
+      interviews,
+      iterations,
+      feedbacks,
+    });
+    const after = computeMilestones({
+      project,
+      entries: next,
+      interviews,
+      iterations,
+      feedbacks,
+    });
+    const newly = after
+      .filter((m, i) => m.done && !before[i].done)
+      .map((m) => m.key);
+
+    setEntries(next);
     setTab("timeline");
-    if (entry.type === "milestone") {
+
+    if (newly.length > 0 || entry.type === "milestone") {
+      setJustUnlocked(newly);
+      setCelebrateKey(newly[0] ?? null);
       setCelebrate(true);
-      window.setTimeout(() => setCelebrate(false), 1800);
+      window.setTimeout(() => setCelebrate(false), 2400);
     }
   }
   function updateEntry(updated: LogEntry) {
@@ -108,7 +134,7 @@ export function App() {
         />
       ) : (
         <div className="flex min-h-screen flex-col">
-          <CelebrationToast show={celebrate} />
+          <CelebrationToast show={celebrate} mkey={celebrateKey} />
           <SiteNav />
           <Header onBuildInPublic={() => setMode("public")} />
           <TabNav active={tab} onChange={setTab} />
@@ -145,6 +171,8 @@ export function App() {
                 feedbacks={feedbacks}
                 evidence={evidence}
                 sections={sections}
+                justUnlocked={justUnlocked}
+                onSeen={() => setJustUnlocked([])}
               />
             )}
             {tab === "capture" && (
@@ -196,9 +224,16 @@ export function App() {
   );
 }
 
-function CelebrationToast({ show }: { show: boolean }) {
-  const { t } = useLang();
+function CelebrationToast({
+  show,
+  mkey,
+}: {
+  show: boolean;
+  mkey: string | null;
+}) {
+  const { t, lang } = useLang();
   if (!show) return null;
+  const name = mkey ? MILESTONE_LABELS[mkey]?.[lang] : null;
   return (
     <div
       className="pointer-events-none fixed inset-x-0 top-20 z-50 flex justify-center px-4"
@@ -207,6 +242,7 @@ function CelebrationToast({ show }: { show: boolean }) {
       <div className="inline-flex items-center gap-2 rounded-full bg-brand-blue px-4 py-2 text-sm font-semibold text-white shadow-lg">
         <Trophy size={15} strokeWidth={2} />
         {t("cel_milestone")}
+        {name ? ` · ${name}` : ""}
       </div>
     </div>
   );
