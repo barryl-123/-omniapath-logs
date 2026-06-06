@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Users, Eye, Send } from "lucide-react";
+import { useState, useRef, type ChangeEvent } from "react";
+import { Users, Eye, Send, ImagePlus, X } from "lucide-react";
 import {
   feedPosts,
   REACTIONS,
@@ -9,15 +9,18 @@ import {
   authorInitial,
   shade,
   type FeedPost,
+  type FeedMedia,
   type ReactionKind,
 } from "@/data/feed";
 
 // Cohort 内部动态(Layer A/B/C 前端预览)。红线:cohort 内可见 / 鼓励反应非点赞 /
-// 导师可见 / 无公开链接·粉丝·排行。真实版需 Phase 2 后端。前端 demo,不持久化。
+// 导师可见 / 无公开链接·粉丝·排行。真实版需 Phase 2 后端 + 内容安全审核。前端 demo,不持久化。
 export function CohortFeed() {
   const [posts, setPosts] = useState<FeedPost[]>(feedPosts);
   const [mine, setMine] = useState<Record<string, Set<ReactionKind>>>({});
   const [draft, setDraft] = useState("");
+  const [media, setMedia] = useState<FeedMedia | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const idRef = useRef(0);
 
   function react(postId: string, kind: ReactionKind) {
@@ -31,9 +34,18 @@ export function CohortFeed() {
   function countOf(post: FeedPost, kind: ReactionKind) {
     return post.reactions[kind] + (mine[post.id]?.has(kind) ? 1 : 0);
   }
+  function pickMedia(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setMedia({
+      type: f.type.startsWith("video/") ? "video" : "image",
+      url: URL.createObjectURL(f),
+    });
+    e.target.value = "";
+  }
   function publish() {
     const text = draft.trim();
-    if (!text) return;
+    if (!text && !media) return;
     idRef.current += 1;
     setPosts((p) => [
       {
@@ -43,11 +55,13 @@ export function CohortFeed() {
         day: "今天",
         kind: "进展",
         text,
+        media: media ?? undefined,
         reactions: { useful: 0, respect: 0, smart_pivot: 0, want_more: 0 },
       },
       ...p,
     ]);
     setDraft("");
+    setMedia(null);
   }
 
   return (
@@ -86,21 +100,69 @@ export function CohortFeed() {
               className="min-h-0 flex-1 resize-none border-0 bg-transparent p-0 pt-1.5 text-[15px] leading-relaxed text-brand-ink placeholder:text-brand-gray focus:outline-none"
             />
           </div>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 text-xs text-brand-gray">
-              <Eye size={13} strokeWidth={1.75} />
-              仅本期 cohort · 导师可见
-            </span>
+
+          {media && (
+            <div className="relative mt-3 overflow-hidden rounded-md border border-brand-line">
+              {media.type === "video" ? (
+                <video
+                  src={media.url}
+                  muted
+                  className="aspect-[16/10] w-full bg-black object-cover"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={media.url}
+                  alt="预览"
+                  className="aspect-[16/10] w-full object-cover"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => setMedia(null)}
+                aria-label="移除"
+                className="absolute right-2 top-2 rounded-full bg-black/55 p-1 text-white transition-colors hover:bg-black/75"
+              >
+                <X size={14} strokeWidth={2} />
+              </button>
+            </div>
+          )}
+
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={pickMedia}
+            />
             <button
               type="button"
-              onClick={publish}
-              disabled={!draft.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-brand-blue px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-md border border-brand-line px-2.5 py-1.5 text-sm text-brand-gray transition-colors hover:border-brand-blue-light hover:text-brand-ink"
             >
-              发布
-              <Send size={14} strokeWidth={2} />
+              <ImagePlus size={15} strokeWidth={1.75} />
+              图片 / 视频
             </button>
+            <div className="flex items-center gap-3">
+              <span className="hidden items-center gap-1 text-xs text-brand-gray sm:inline-flex">
+                <Eye size={13} strokeWidth={1.75} />
+                仅本期 cohort · 导师可见
+              </span>
+              <button
+                type="button"
+                onClick={publish}
+                disabled={!draft.trim() && !media}
+                className="inline-flex items-center gap-1.5 rounded-md bg-brand-blue px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                发布
+                <Send size={14} strokeWidth={2} />
+              </button>
+            </div>
           </div>
+          <p className="mt-2 text-[11px] text-brand-gray">
+            图片 / 视频:真实版会先过内容安全审核才进 feed(Phase 2)。原型不持久化。
+          </p>
         </div>
 
         {/* 信息流 */}
@@ -168,8 +230,23 @@ function PostCard({
         </span>
       </div>
 
-      {/* 海报封面(若有) */}
-      {post.cover && (
+      {/* 媒体:上传的图片 / 视频 优先,否则海报封面 */}
+      {post.media ? (
+        post.media.type === "video" ? (
+          <video
+            src={post.media.url}
+            controls
+            className="aspect-[16/10] w-full bg-black object-cover"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={post.media.url}
+            alt=""
+            className="aspect-[16/10] w-full object-cover"
+          />
+        )
+      ) : post.cover ? (
         <div
           className="flex aspect-[16/10] items-center justify-center p-6"
           style={{
@@ -180,24 +257,30 @@ function PostCard({
             {post.cover}
           </p>
         </div>
-      )}
+      ) : null}
 
       {/* 正文 */}
-      <div className="px-4 pb-2 pt-3">
-        <p className="text-[15px] leading-relaxed text-brand-ink">{post.text}</p>
-        {post.metrics && post.metrics.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {post.metrics.map((m) => (
-              <span
-                key={m}
-                className="rounded-[4px] bg-brand-tint px-2 py-0.5 text-[11px] font-medium text-brand-blue"
-              >
-                {m}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
+      {(post.text || (post.metrics && post.metrics.length > 0)) && (
+        <div className="px-4 pb-2 pt-3">
+          {post.text && (
+            <p className="text-[15px] leading-relaxed text-brand-ink">
+              {post.text}
+            </p>
+          )}
+          {post.metrics && post.metrics.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {post.metrics.map((m) => (
+                <span
+                  key={m}
+                  className="rounded-[4px] bg-brand-tint px-2 py-0.5 text-[11px] font-medium text-brand-blue"
+                >
+                  {m}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 鼓励反应(非点赞计数) */}
       <div className="flex flex-wrap gap-2 px-4 pb-3 pt-1">

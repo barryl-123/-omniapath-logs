@@ -11,6 +11,11 @@ export const REACTIONS: { kind: ReactionKind; label: string }[] = [
   { kind: "want_more", label: "想看后续" },
 ];
 
+export interface FeedMedia {
+  type: "image" | "video";
+  url: string; // 上传文件的本地预览 URL(object-URL);真实版走阿里云 OSS + 审核
+}
+
 export interface FeedPost {
   id: string;
   author: string;
@@ -19,6 +24,7 @@ export interface FeedPost {
   kind: string; // 进展 / 迭代 / 里程碑 / 复盘
   text: string;
   metrics?: string[];
+  media?: FeedMedia; // 上传的图片 / 视频(优先于 cover)
   cover?: string; // 海报式封面文案(无真实图时渲染成品牌封面)
   reactions: Record<ReactionKind, number>;
 }
