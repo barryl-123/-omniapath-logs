@@ -101,7 +101,7 @@ export interface FeedbackItem {
 }
 
 // ── 证据(Evidence)— 可上传到作品集各 section 的多媒体证据 ──────
-export type EvidenceKind = "image" | "file" | "link";
+export type EvidenceKind = "image" | "video" | "file" | "link" | "note";
 
 export interface EvidenceCard {
   id: string;

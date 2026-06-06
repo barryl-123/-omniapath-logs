@@ -58,6 +58,35 @@ function CardView({
     );
   }
 
+  if (ev.kind === "video" && ev.url) {
+    return (
+      <figure className="w-40">
+        <video
+          src={ev.url}
+          controls
+          className="h-24 w-40 rounded-[4px] border border-brand-line bg-black object-cover"
+        />
+        <figcaption className="mt-1 flex items-center justify-between gap-1">
+          <span className="truncate text-xs text-brand-gray" title={ev.title}>
+            {ev.title}
+          </span>
+          {controls}
+        </figcaption>
+      </figure>
+    );
+  }
+
+  if (ev.kind === "note") {
+    return (
+      <div className="flex max-w-[280px] items-start gap-1.5 rounded-[4px] border border-brand-line bg-[#fafbff] px-2.5 py-1.5">
+        <span className="text-[13px] leading-relaxed text-brand-ink">
+          {ev.title}
+        </span>
+        {controls}
+      </div>
+    );
+  }
+
   const Icon = ev.kind === "link" ? LinkIcon : FileText;
   return (
     <span className="inline-flex max-w-[260px] items-center gap-1.5 border border-brand-line px-2.5 py-1.5 text-[13px] text-brand-ink">
@@ -104,8 +133,9 @@ function CardEditor({
     const file = e.target.files?.[0];
     if (!file) return;
     const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
     setPatch({
-      kind: isImage ? "image" : "file",
+      kind: isImage ? "image" : isVideo ? "video" : "file",
       fileName: file.name,
       url: URL.createObjectURL(file),
     });
@@ -139,7 +169,7 @@ function CardEditor({
           value={link}
           onChange={(e) => setLink(e.target.value)}
         />
-      ) : (
+      ) : ev.kind === "note" ? null : (
         <div className="mt-2 flex items-center gap-2">
           <input ref={fileRef} type="file" className="hidden" onChange={onFile} />
           <button
@@ -215,11 +245,12 @@ export function EvidenceBlock({
     const file = e.target.files?.[0];
     if (!file) return;
     const isImage = file.type.startsWith("image/");
+    const isVideo = file.type.startsWith("video/");
     onAdd({
       id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       sectionTitle,
-      kind: isImage ? "image" : "file",
+      kind: isImage ? "image" : isVideo ? "video" : "file",
       title: title.trim() || file.name,
       fileName: file.name,
       url: URL.createObjectURL(file),

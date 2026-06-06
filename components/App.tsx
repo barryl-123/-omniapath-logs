@@ -125,7 +125,11 @@ export function App() {
                   iterations={iterations}
                   feedbacks={feedbacks}
                 />
-                <Composer onAdd={addEntry} />
+                <Composer
+                  onAdd={addEntry}
+                  sections={sections}
+                  onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
+                />
                 <Timeline
                   entries={entries}
                   onUpdate={updateEntry}

@@ -128,6 +128,14 @@ export const STR: Record<string, Entry> = {
   nd_streak: { zh: "已连续记录 {x} 天", en: "{x}-day logging streak" },
   nd_open: { zh: "看成长进度", en: "View progress" },
 
+  // composer → portfolio 打通
+  cmp_add_media: { zh: "图片 / 视频", en: "Image / video" },
+  cmp_sink_to: { zh: "沉淀到作品集", en: "Save to portfolio" },
+  cmp_sank: {
+    zh: "已沉淀到作品集 · {s}",
+    en: "Saved to portfolio · {s}",
+  },
+
   // growth report
   report_note: {
     zh: "这份报告不给孩子打分。它记录学生在真实项目中做了什么,以及这些行为指向的能力。每一条都能追溯到他自己的记录。",
