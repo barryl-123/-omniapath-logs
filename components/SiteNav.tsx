@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", label: "首页" },
   { href: "/app", label: "Founder Journey" },
   { href: "/feed", label: "动态" },
+  { href: "/path", label: "移动版" },
   { href: "/burbur", label: "burbur" },
 ];
 

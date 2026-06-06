@@ -89,6 +89,22 @@ export function EntryCard({
               {entry.text}
             </p>
 
+            {entry.media &&
+              (entry.media.type === "video" ? (
+                <video
+                  src={entry.media.url}
+                  controls
+                  className="mt-3 aspect-[16/10] w-full max-w-sm rounded-[4px] border border-brand-line bg-black object-cover"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={entry.media.url}
+                  alt=""
+                  className="mt-3 aspect-[16/10] w-full max-w-sm rounded-[4px] border border-brand-line object-cover"
+                />
+              ))}
+
             {entry.metrics && entry.metrics.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {entry.metrics.map((m) => (

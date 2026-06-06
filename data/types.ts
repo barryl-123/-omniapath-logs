@@ -19,6 +19,7 @@ export interface LogEntry {
   type: EntryType;
   text: string;
   metrics?: string[];
+  media?: { type: "image" | "video"; url: string }; // 时间线条目可带图/视频
 }
 
 export interface Project {

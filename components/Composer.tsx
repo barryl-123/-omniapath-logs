@@ -80,6 +80,7 @@ export function Composer({
       type,
       text: body || (media ? media.name : ""),
       metrics: metrics.length > 0 ? metrics : undefined,
+      media: media ? { type: media.kind, url: media.url } : undefined,
     });
 
     // Post → Portfolio:同一条内容沉淀成作品集对应 section 的证据

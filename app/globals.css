@@ -106,3 +106,74 @@ body {
     transform: none;
   }
 }
+
+/* /path 移动版「会生长的路径」动效(节点弹入 / 里程碑脉冲 / 爆发环 / 反应弹跳 / toast) */
+@keyframes op-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes op-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 70, 224, 0.38);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(0, 70, 224, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 70, 224, 0);
+  }
+}
+@keyframes op-burst {
+  from {
+    transform: scale(0.5);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+@keyframes op-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes op-toast {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.op-burst {
+  animation: op-burst 1.3s ease-out forwards;
+}
+.op-press {
+  transition: transform 0.12s ease;
+}
+.op-press:active {
+  transform: scale(0.95);
+}
+.op-screen::-webkit-scrollbar {
+  width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-burst {
+    animation: none !important;
+  }
+}
