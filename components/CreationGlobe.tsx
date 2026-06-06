@@ -7,9 +7,10 @@ import {
   useMemo,
   useCallback,
   type PointerEvent as RPointerEvent,
+  type ChangeEvent,
   type FormEvent,
 } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Camera } from "lucide-react";
 import { project, seedEntries } from "@/data/seed";
 
 type Builder = { name: string; project: string; you?: boolean };
@@ -53,56 +54,43 @@ function colorOf(name: string) {
 function initial(name: string) {
   return (Array.from(name)[0] || "?").toUpperCase();
 }
+// 把底色推向白(p>0)或黑(p<0),用于球体明暗
+function shade(hex: string, p: number) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255;
+  let g = (n >> 8) & 255;
+  let b = n & 255;
+  const t = p < 0 ? 0 : 255;
+  const a = Math.abs(p);
+  r = Math.round((t - r) * a + r);
+  g = Math.round((t - g) * a + g);
+  b = Math.round((t - b) * a + b);
+  return `rgb(${r},${g},${b})`;
+}
+// 立体球背景(有照片用照片,否则径向渐变)
+function sphereBg(base: string, photo?: string) {
+  if (photo) return `url(${photo})`;
+  return `radial-gradient(circle at 30% 27%, ${shade(base, 0.5)}, ${base} 52%, ${shade(base, -0.32)} 100%)`;
+}
+const SPHERE_SHADOW =
+  "0 10px 22px -8px rgba(10,10,14,.5), inset -3px -5px 10px rgba(0,0,0,.28), inset 3px 4px 9px rgba(255,255,255,.32)";
 
 const GOLDEN = 2.39996; // 黄金角 → 螺旋星系分布
 const CENTER_PX = 78;
 
 // 物理参数
-const ROT_SPEED = 0.001; // 空闲缓慢自转(弧度/帧)
-const SPRING = 0.02; // 回到阵型的弹簧力
-const DRAG_SPRING = 0.5; // 跟随指针的拉力
-const DAMP = 0.85; // 阻尼
-const GAP = 1.0; // 碰撞间隙(%)
-const PARALLAX = 9; // 视差最大倾角(deg)
+const ROT_SPEED = 0.001;
+const SPRING = 0.02;
+const DRAG_SPRING = 0.5;
+const DAMP = 0.85;
+const GAP = 1.0;
+const PARALLAX = 9;
 
 function homeR(i: number) {
   return Math.min(42, 16 + 5 * Math.sqrt(i));
 }
 function sizeOf(i: number) {
   return Math.max(34, 50 - i * 1.3);
-}
-
-// 最近邻连线(阵型拓扑,只随数量变化)
-function buildPairs(n: number): [number, number][] {
-  const pos = Array.from({ length: n }, (_, i) => {
-    const r = homeR(i);
-    const a = i * GOLDEN;
-    return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a) };
-  });
-  const pairs: [number, number][] = [];
-  const seen = new Set<string>();
-  pos.forEach((p, i) => {
-    let best = -1;
-    let bd = Infinity;
-    pos.forEach((q, j) => {
-      if (i === j) return;
-      const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
-      if (d < bd) {
-        bd = d;
-        best = j;
-      }
-    });
-    if (best >= 0) {
-      const lo = Math.min(i, best);
-      const hi = Math.max(i, best);
-      const k = `${lo}-${hi}`;
-      if (!seen.has(k)) {
-        seen.add(k);
-        pairs.push([lo, hi]);
-      }
-    }
-  });
-  return pairs;
 }
 
 type SimNode = {
@@ -134,20 +122,17 @@ export function CreationGlobe() {
   const [joined, setJoined] = useState<Builder[]>([]);
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<Builder>(FEATURED);
+  const [photos, setPhotos] = useState<Record<string, string>>({});
 
   const orbit = useMemo(() => [...joined, ...ORBIT_SEED], [joined]);
   const total = orbit.length + 1;
   const selIdx = orbit.indexOf(selected);
 
-  const lineDefs = useMemo(() => {
-    const hub = orbit.map((_, i) => ({ a: -1, b: i, key: `h-${i}` }));
-    const web = buildPairs(orbit.length).map(([a, b]) => ({
-      a,
-      b,
-      key: `w-${a}-${b}`,
-    }));
-    return [...hub, ...web];
-  }, [orbit]);
+  // 只保留极淡的中枢线(中心 → 每个 bubble)
+  const lineDefs = useMemo(
+    () => orbit.map((_, i) => ({ a: -1, b: i, key: `h-${i}` })),
+    [orbit],
+  );
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const d3Ref = useRef<HTMLDivElement | null>(null);
@@ -162,6 +147,10 @@ export function CreationGlobe() {
   );
   orbitRef.current = orbit;
 
+  function uploadPhoto(builderName: string, file: File) {
+    setPhotos((p) => ({ ...p, [builderName]: URL.createObjectURL(file) }));
+  }
+
   const setPointerPct = useCallback((cx: number, cy: number) => {
     const r = containerRef.current?.getBoundingClientRect();
     const s = simRef.current;
@@ -173,7 +162,10 @@ export function CreationGlobe() {
   const onWinMove = useCallback(
     (e: PointerEvent) => {
       const ds = dragStart.current;
-      if (ds && (Math.abs(e.clientX - ds.sx) > 4 || Math.abs(e.clientY - ds.sy) > 4))
+      if (
+        ds &&
+        (Math.abs(e.clientX - ds.sx) > 4 || Math.abs(e.clientY - ds.sy) > 4)
+      )
         ds.moved = true;
       setPointerPct(e.clientX, e.clientY);
     },
@@ -210,16 +202,15 @@ export function CreationGlobe() {
     if (sim && cont) {
       const S = cont.clientWidth || 460;
       if (!sim.hovering && !reduceRef.current) sim.rot += ROT_SPEED;
-      const cR = CENTER_PX / 2 / S * 100;
+      const cR = (CENTER_PX / 2 / S) * 100;
       const nodes = sim.nodes;
 
       for (const n of nodes) {
         const a = n.homeA + sim.rot;
         n.hx = 50 + n.homeR * Math.cos(a);
         n.hy = 50 + n.homeR * Math.sin(a);
-        n.r = n.sizePx / 2 / S * 100;
+        n.r = (n.sizePx / 2 / S) * 100;
       }
-      // 弹簧 / 拖拽
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (sim.dragIdx === i) {
@@ -230,48 +221,50 @@ export function CreationGlobe() {
           n.vy += (n.hy - n.y) * SPRING;
         }
       }
-      // 碰撞排斥
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
           let dx = b.x - a.x;
           let dy = b.y - a.y;
-          const d = Math.hypot(dx, dy) || 0.001;
+          let d = Math.hypot(dx, dy);
           const min = a.r + b.r + GAP;
           if (d < min) {
-            const push = ((min - d) / d) * 0.5;
-            dx *= push;
-            dy *= push;
-            a.vx -= dx;
-            a.vy -= dy;
-            b.vx += dx;
-            b.vy += dy;
+            if (d < 0.001) {
+              dx = 0.1 + i * 0.01;
+              dy = 0.1 - j * 0.01;
+              d = Math.hypot(dx, dy);
+            }
+            const f = Math.min((min - d) / d, 1.2) * 0.5; // 限幅,防发散
+            const ox = dx * f;
+            const oy = dy * f;
+            a.vx -= ox;
+            a.vy -= oy;
+            b.vx += ox;
+            b.vy += oy;
           }
         }
-        // 与中心碰撞(中心固定)
-        let dx = a.x - 50;
-        let dy = a.y - 50;
+        const dx = a.x - 50;
+        const dy = a.y - 50;
         const d = Math.hypot(dx, dy) || 0.001;
         const min = a.r + cR + GAP;
         if (d < min) {
-          const push = (min - d) / d;
-          a.vx += dx * push * 0.6;
-          a.vy += dy * push * 0.6;
+          const f = Math.min((min - d) / d, 1.2) * 0.6;
+          a.vx += dx * f;
+          a.vy += dy * f;
         }
       }
-      // 积分 + 写 DOM
       for (const n of nodes) {
-        n.vx *= DAMP;
-        n.vy *= DAMP;
-        n.x += n.vx;
-        n.y += n.vy;
+        // 限幅:速度 / 位置都封顶,杜绝爆飞
+        n.vx = Math.max(-6, Math.min(6, n.vx * DAMP));
+        n.vy = Math.max(-6, Math.min(6, n.vy * DAMP));
+        n.x = Math.max(-12, Math.min(112, n.x + n.vx));
+        n.y = Math.max(-12, Math.min(112, n.y + n.vy));
         if (n.el) {
           n.el.style.left = `${n.x}%`;
           n.el.style.top = `${n.y}%`;
         }
       }
-      // 连线跟随
       for (const ln of sim.lines) {
         const A = ln.a === -1 ? { x: 50, y: 50 } : nodes[ln.a];
         const B = nodes[ln.b];
@@ -286,7 +279,6 @@ export function CreationGlobe() {
     rafRef.current = requestAnimationFrame(frame);
   }, []);
 
-  // 启动循环 + 探测 reduced-motion
   useEffect(() => {
     reduceRef.current =
       typeof window !== "undefined" &&
@@ -299,20 +291,25 @@ export function CreationGlobe() {
   useEffect(() => {
     const prev = simRef.current?.nodes ?? [];
     const byName = new Map(prev.map((n) => [n.name, n]));
+    const isFirst = prev.length === 0;
     const nodes: SimNode[] = orbit.map((b, i) => {
       const p = byName.get(b.name);
       const a = i * GOLDEN;
+      const r = homeR(i);
+      const homeX = 50 + r * Math.cos(a);
+      const homeY = 50 + r * Math.sin(a);
       return {
         name: b.name,
         homeA: a,
-        homeR: homeR(i),
+        homeR: r,
         sizePx: sizeOf(i),
-        x: p ? p.x : 50,
-        y: p ? p.y : 50,
-        vx: p ? p.vx : Math.cos(a) * 0.6,
-        vy: p ? p.vy : Math.sin(a) * 0.6,
-        hx: 50,
-        hy: 50,
+        // 首次:直接落在阵型上(稳定);之后加入的新人:从核心飞出
+        x: p ? p.x : isFirst ? homeX : 50,
+        y: p ? p.y : isFirst ? homeY : 50,
+        vx: p ? p.vx : 0,
+        vy: p ? p.vy : 0,
+        hx: homeX,
+        hy: homeY,
         r: 0,
         el: bubbleEls.current.get(b.name) ?? null,
       };
@@ -378,8 +375,8 @@ export function CreationGlobe() {
           </h2>
         </div>
         <p className="mt-2 text-[15px] text-brand-gray">
-          {total} 位 builder 在同一个创作地球里公开 build —— 拖动任意 bubble,
-          移动鼠标地球会跟随倾斜;点一个看 ta 的公开页,输入名字找到你自己。
+          {total} 位 builder 在同一个创作地球里公开 build —— 每个人都是一颗星球。
+          拖动任意 bubble,移动鼠标地球会倾斜;点一个看 ta 的公开页。
         </p>
 
         <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_340px]">
@@ -402,7 +399,7 @@ export function CreationGlobe() {
               <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
               <div className="pointer-events-none absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
 
-              {/* 弹性连线网 */}
+              {/* 极淡中枢线 */}
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -410,7 +407,9 @@ export function CreationGlobe() {
                 aria-hidden
               >
                 {lineDefs.map((d) => {
-                  const hot = d.b === selIdx || d.a === selIdx;
+                  const hot = d.b === selIdx;
+                  const a = d.b * GOLDEN;
+                  const rr = homeR(d.b);
                   return (
                     <line
                       key={d.key}
@@ -419,17 +418,17 @@ export function CreationGlobe() {
                       }}
                       x1="50"
                       y1="50"
-                      x2="50"
-                      y2="50"
+                      x2={50 + rr * Math.cos(a)}
+                      y2={50 + rr * Math.sin(a)}
                       stroke="#0046e0"
-                      strokeOpacity={hot ? 0.5 : d.a === -1 ? 0.07 : 0.16}
-                      strokeWidth={hot ? 0.5 : d.a === -1 ? 0.22 : 0.3}
+                      strokeOpacity={hot ? 0.45 : 0.05}
+                      strokeWidth={hot ? 0.45 : 0.16}
                     />
                   );
                 })}
               </svg>
 
-              {/* 轨道 bubble(JS 定位 + 可拖拽) */}
+              {/* 轨道星球(JS 定位 + 可拖拽) */}
               {orbit.map((b, i) => (
                 <div
                   key={`${b.name}-${i}`}
@@ -439,17 +438,21 @@ export function CreationGlobe() {
                       const nn = simRef.current?.nodes.find(
                         (x) => x.name === b.name,
                       );
-                      el.style.left = `${nn ? nn.x : 50}%`;
-                      el.style.top = `${nn ? nn.y : 50}%`;
+                      const a = i * GOLDEN;
+                      const rr = homeR(i);
+                      // 首帧/不可见时也落在阵型上(rAF 只管动效)
+                      el.style.left = `${nn ? nn.x : 50 + rr * Math.cos(a)}%`;
+                      el.style.top = `${nn ? nn.y : 50 + rr * Math.sin(a)}%`;
                     }
                   }}
                   onPointerDown={(e) => startDrag(i, e)}
                   className="galaxy-bubble absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none active:cursor-grabbing"
                 >
-                  <BubbleButton
+                  <Sphere
                     b={b}
                     size={sizeOf(i)}
                     selected={selected === b}
+                    photo={photos[b.name]}
                     onSelect={() => setSelected(b)}
                   />
                 </div>
@@ -460,20 +463,25 @@ export function CreationGlobe() {
                 className="absolute left-1/2 top-1/2"
                 style={{ transform: "translate(-50%,-50%) translateZ(40px)" }}
               >
-                <span className="pointer-events-none absolute left-1/2 top-1/2 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-blue/15" />
-                <BubbleButton
+                <span className="pointer-events-none absolute left-1/2 top-1/2 h-[92px] w-[92px] -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-blue/15" />
+                <Sphere
                   b={FEATURED}
                   size={CENTER_PX}
                   center
                   selected={selected.name === FEATURED.name}
+                  photo={photos[FEATURED.name]}
                   onSelect={() => setSelected(FEATURED)}
                 />
               </div>
             </div>
           </div>
 
-          {/* 公开页直接嵌在首页 */}
-          <PublicEmbed b={selected} />
+          {/* 公开页直接嵌在首页(头像可上传照片) */}
+          <PublicEmbed
+            b={selected}
+            photo={photos[selected.name]}
+            onUploadPhoto={uploadPhoto}
+          />
         </div>
 
         <form onSubmit={join} className="mt-8 flex max-w-md items-center gap-2">
@@ -493,44 +501,64 @@ export function CreationGlobe() {
           </button>
         </form>
         <p className="mt-2 text-xs text-brand-gray">
-          可拖动 bubble、鼠标悬停地球倾斜。原型演示:真实登录 + 持久化在 Phase
-          2(Supabase)。
+          拖动星球、鼠标悬停地球倾斜;点右侧卡片头像上传你的照片。原型演示:真实登录
+          + 持久化在 Phase 2(Supabase)。
         </p>
       </div>
     </section>
   );
 }
 
-function BubbleButton({
+function Sphere({
   b,
   size,
   selected,
   center,
+  photo,
   onSelect,
 }: {
   b: Builder;
   size: number;
   selected: boolean;
   center?: boolean;
+  photo?: string;
   onSelect: () => void;
 }) {
   const labelAlways = center || b.you || selected;
+  const base = colorOf(b.name);
   return (
     <button
       type="button"
       onClick={onSelect}
       title={`${b.name} · ${b.project}`}
-      className={`group relative flex items-center justify-center rounded-full font-bold text-white shadow-md transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
-        selected ? "ring-2 ring-brand-blue ring-offset-2" : ""
+      className={`group relative flex items-center justify-center rounded-full font-bold text-white transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
+        selected ? "outline outline-2 outline-offset-2 outline-brand-blue" : ""
       }`}
       style={{
         width: size,
         height: size,
-        backgroundColor: colorOf(b.name),
         fontSize: size * 0.34,
+        backgroundColor: base,
+        backgroundImage: sphereBg(base, photo),
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        boxShadow: SPHERE_SHADOW,
       }}
     >
-      {initial(b.name)}
+      {!photo && initial(b.name)}
+      {/* 高光 */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute rounded-full"
+        style={{
+          left: "15%",
+          top: "12%",
+          width: "32%",
+          height: "32%",
+          background:
+            "radial-gradient(circle at 38% 38%, rgba(255,255,255,.9), rgba(255,255,255,0) 72%)",
+        }}
+      />
       <span
         className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-brand-ink transition-opacity ${
           labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
@@ -542,17 +570,51 @@ function BubbleButton({
   );
 }
 
-function PublicEmbed({ b }: { b: Builder }) {
+function PublicEmbed({
+  b,
+  photo,
+  onUploadPhoto,
+}: {
+  b: Builder;
+  photo?: string;
+  onUploadPhoto: (name: string, file: File) => void;
+}) {
   const isYeyang = b.name === "Yeyang";
+  const base = colorOf(b.name);
+
+  function onFile(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (f) onUploadPhoto(b.name, f);
+    e.target.value = "";
+  }
+
   return (
     <div className="border border-brand-line bg-white p-5">
       <div className="flex items-center gap-3">
-        <div
-          className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-base font-bold text-white"
-          style={{ backgroundColor: colorOf(b.name) }}
+        {/* 头像 = 上传照片入口 */}
+        <label
+          title="上传照片"
+          className="group relative flex h-12 w-12 flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full text-base font-bold text-white"
+          style={{
+            backgroundColor: base,
+            backgroundImage: sphereBg(base, photo),
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            boxShadow:
+              "inset -2px -3px 7px rgba(0,0,0,.28), inset 2px 3px 6px rgba(255,255,255,.3)",
+          }}
         >
-          {initial(b.name)}
-        </div>
+          {!photo && initial(b.name)}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onFile}
+          />
+          <span className="absolute inset-0 hidden items-center justify-center bg-black/40 group-hover:flex">
+            <Camera size={15} strokeWidth={2} className="text-white" />
+          </span>
+        </label>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-brand-ink">
             {b.you ? "你" : b.name}
@@ -607,7 +669,7 @@ function PublicEmbed({ b }: { b: Builder }) {
         <>
           <p className="mt-4 text-[13px] leading-relaxed text-brand-gray">
             {b.you
-              ? "这是你的位置。开始记录,你的公开页就会在这里长出来。"
+              ? "这是你的位置。点头像上传照片,开始记录,你的公开页就会在这里长出来。"
               : `${b.name} 正在 build「${b.project}」。`}
           </p>
           <p className="mt-2 text-[12px] text-brand-gray">

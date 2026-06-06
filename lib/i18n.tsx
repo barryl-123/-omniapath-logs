@@ -83,6 +83,9 @@ export const STR: Record<string, Entry> = {
   ic_iterations: { zh: "{n} 次迭代", en: "{n} iterations" },
   ic_feedback: { zh: "{n} 条反馈闭环", en: "{n} feedback loops" },
   upload_evidence: { zh: "上传证据", en: "Upload evidence" },
+  pf_kicker: { zh: "创业者作品集", en: "Founder Portfolio" },
+  pf_built_in: { zh: "9 天 build", en: "Built in 9 days" },
+  pf_highlights: { zh: "成果亮点", en: "Highlights" },
 
   // growth report
   report_note: {

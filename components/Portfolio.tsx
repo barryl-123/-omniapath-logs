@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Pencil } from "lucide-react";
-import { project } from "@/data/seed";
-import { MetricChip } from "./MetricChip";
+import { Pencil, CheckCircle2 } from "lucide-react";
+import { project, student } from "@/data/seed";
 import { EvidenceBlock } from "./EvidenceBlock";
 import { GenerateBar } from "./GenerateBar";
 import { useLang } from "@/lib/i18n";
@@ -22,7 +21,7 @@ const SRC_KEY: Record<string, string> = {
   自我: "src_self",
 };
 
-// 作品集:7-section 结构,每节可编辑 + 可上传证据;三节由「过程记录」动态补充。
+// 作品集:封面 + 成果亮点 + 卡片式 7-section(可编辑 + 可上传证据);三节由「过程记录」动态补充。
 export function Portfolio({
   sections,
   onUpdateSection,
@@ -52,43 +51,93 @@ export function Portfolio({
   return (
     <div>
       <GenerateBar onRegenerate={onRegenerate} />
-      <div className="border-b border-brand-line pb-5">
-        <h2 className="text-xl font-semibold text-brand-ink">{project.name}</h2>
-        <p className="mt-1.5 text-[15px] text-brand-gray">{project.tagline}</p>
+
+      {/* 封面 */}
+      <div className="overflow-hidden rounded-lg border border-brand-line">
+        <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:p-7">
+          <div
+            className="flex h-20 w-20 flex-none items-center justify-center rounded-lg text-4xl font-bold lowercase text-white shadow-sm"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle at 30% 25%, #4a9eff, #0046e0 60%, #0035ad 100%)",
+            }}
+          >
+            {project.name.charAt(0)}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-blue">
+              {t("pf_kicker")}
+            </p>
+            <h2 className="mt-1 text-3xl font-bold tracking-tight text-brand-ink">
+              {project.name}
+            </h2>
+            <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-brand-gray">
+              {project.tagline}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-brand-gray">
+              <span className="font-medium text-brand-ink">{student.name}</span>
+              <span>·</span>
+              <span>{student.program}</span>
+              <span>·</span>
+              <span>{t("pf_built_in")}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
+      {/* 成果亮点 */}
       {project.outcomes.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-sm font-medium text-brand-gray">{t("outcomes")}</h3>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <h3 className="text-sm font-medium text-brand-gray">
+            {t("pf_highlights")}
+          </h3>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {project.outcomes.map((o) => (
-              <MetricChip key={o} label={o} />
+              <div
+                key={o}
+                className="rounded-lg border border-brand-line bg-brand-tint/40 p-4"
+              >
+                <CheckCircle2
+                  size={18}
+                  strokeWidth={2}
+                  className="text-brand-blue"
+                />
+                <p className="mt-2 text-[14px] font-medium leading-snug text-brand-ink">
+                  {o}
+                </p>
+              </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="mt-8 border-t border-brand-line">
+      {/* 章节卡片 */}
+      <div className="mt-6 space-y-4">
         {sections.map((s, i) => (
-          <section key={s.title} className="border-b border-brand-line py-5">
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-xs font-medium tabular-nums text-brand-gray">
+          <section
+            key={s.title}
+            className="rounded-lg border border-brand-line bg-white p-5 sm:p-6"
+          >
+            <div className="flex items-center gap-3">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-brand-tint text-[13px] font-bold tabular-nums text-brand-blue">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <h3 className="text-[15px] font-semibold text-brand-ink">
-                {s.title}
-              </h3>
-              {lang === "zh" && (
-                <span className="text-xs text-brand-gray">{s.subtitle}</span>
-              )}
+              <div className="min-w-0">
+                <h3 className="text-lg font-semibold leading-tight text-brand-ink">
+                  {s.title}
+                </h3>
+                {lang === "zh" && (
+                  <p className="text-xs text-brand-gray">{s.subtitle}</p>
+                )}
+              </div>
               {editingIndex !== i && (
                 <button
                   type="button"
                   onClick={() => setEditingIndex(i)}
                   aria-label="edit"
-                  className="ml-auto text-brand-gray transition-colors hover:text-brand-blue"
+                  className="ml-auto flex-none text-brand-gray transition-colors hover:text-brand-blue"
                 >
-                  <Pencil size={13} strokeWidth={1.75} />
+                  <Pencil size={14} strokeWidth={1.75} />
                 </button>
               )}
             </div>
@@ -103,7 +152,7 @@ export function Portfolio({
                 onCancel={() => setEditingIndex(null)}
               />
             ) : (
-              <p className="mt-2 text-[15px] leading-relaxed text-brand-ink">
+              <p className="mt-3 text-[15px] leading-relaxed text-brand-ink">
                 {s.body}
               </p>
             )}
@@ -216,7 +265,7 @@ function SectionEditor({
   const { t } = useLang();
   const [val, setVal] = useState(body);
   return (
-    <div className="mt-2 border border-brand-line p-3">
+    <div className="mt-3 rounded-md border border-brand-line p-3">
       <textarea
         value={val}
         onChange={(e) => setVal(e.target.value)}
@@ -228,7 +277,7 @@ function SectionEditor({
           type="button"
           onClick={() => onSave(val.trim())}
           disabled={!val.trim()}
-          className="bg-brand-blue px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-brand-blue px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
         >
           {t("save")}
         </button>
@@ -253,7 +302,7 @@ function DynamicList({
 }) {
   const { t } = useLang();
   return (
-    <div className="mt-3 border-l-2 border-brand-line pl-4">
+    <div className="mt-4 rounded-md border border-brand-line bg-[#fafbff] p-4">
       <p className="text-xs font-medium text-brand-gray">
         {t("from_process")} · {label}
       </p>
