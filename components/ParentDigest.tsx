@@ -2,6 +2,7 @@
 
 import { Mail } from "lucide-react";
 import { GenerateBar } from "./GenerateBar";
+import { Reveal } from "./Reveal";
 import { useLang } from "@/lib/i18n";
 import type { DigestContent } from "@/data/types";
 
@@ -18,7 +19,8 @@ export function ParentDigest({
     <div>
       <GenerateBar onRegenerate={onRegenerate} />
 
-      <div className="mx-auto max-w-2xl border border-brand-line">
+      <Reveal className="mx-auto block max-w-2xl">
+        <div className="overflow-hidden rounded-lg border border-brand-line">
         <div className="flex items-center gap-2 border-b border-brand-line px-5 py-3">
           <Mail
             size={16}
@@ -66,6 +68,7 @@ export function ParentDigest({
           </p>
         </div>
       </div>
+      </Reveal>
     </div>
   );
 }

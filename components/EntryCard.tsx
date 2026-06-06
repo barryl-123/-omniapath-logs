@@ -176,7 +176,7 @@ function EntryEditor({
   }
 
   return (
-    <div className="border border-brand-line p-3">
+    <div className="rounded-md border border-brand-line p-3">
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}

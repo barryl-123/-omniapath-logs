@@ -8,10 +8,11 @@ import type {
   FeedbackItem,
   FeedbackSource,
 } from "@/data/types";
+import { Reveal } from "./Reveal";
 import { useLang } from "@/lib/i18n";
 
 const inputCls =
-  "w-full border border-brand-line px-3 py-2 text-[14px] text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none";
+  "w-full rounded-md border border-brand-line px-3 py-2 text-[14px] text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none";
 const labelCls = "block text-[13px] font-medium text-brand-gray";
 
 // 反馈来源(存储为中文值)→ i18n key
@@ -47,7 +48,7 @@ function Shell({
 }) {
   const { lang } = useLang();
   return (
-    <section className="border border-brand-line p-4 sm:p-5">
+    <section className="rounded-lg border border-brand-line p-4 sm:p-5">
       <div className="flex items-baseline gap-2.5">
         <span className="text-xs font-medium tabular-nums text-brand-gray">
           {index}
@@ -70,7 +71,7 @@ function AddBtn({ onClick, disabled }: { onClick: () => void; disabled: boolean 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex items-center justify-center gap-1.5 bg-brand-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
+      className="tap inline-flex items-center justify-center gap-1.5 rounded-md bg-brand-blue px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
     >
       <Plus size={16} strokeWidth={2} />
       {t("btn_add")}
@@ -94,7 +95,7 @@ function Toggle<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`rounded-[4px] border px-3 py-2 text-[13px] transition-colors ${
+          className={`tap rounded-[4px] border px-3 py-2 text-[13px] transition-colors ${
             value === o.value
               ? "border-brand-blue bg-brand-blue text-white"
               : "border-brand-line bg-white text-brand-gray hover:text-brand-ink"
@@ -498,9 +499,15 @@ export function CaptureView({
       <p className="text-sm leading-relaxed text-brand-gray">
         {t("capture_intro")}
       </p>
-      <InterviewModule items={interviews} onAdd={onAddInterview} />
-      <IterationModule items={iterations} onAdd={onAddIteration} />
-      <FeedbackModule items={feedbacks} onAdd={onAddFeedback} />
+      <Reveal>
+        <InterviewModule items={interviews} onAdd={onAddInterview} />
+      </Reveal>
+      <Reveal delay={60}>
+        <IterationModule items={iterations} onAdd={onAddIteration} />
+      </Reveal>
+      <Reveal delay={120}>
+        <FeedbackModule items={feedbacks} onAdd={onAddFeedback} />
+      </Reveal>
     </div>
   );
 }

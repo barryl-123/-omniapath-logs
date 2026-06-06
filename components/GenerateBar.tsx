@@ -7,12 +7,12 @@ import { useLang } from "@/lib/i18n";
 export function GenerateBar({ onRegenerate }: { onRegenerate: () => void }) {
   const { t } = useLang();
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-brand-line bg-brand-tint px-3 py-2">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-brand-line bg-brand-tint px-3 py-2">
       <span className="text-[13px] text-brand-blue">{t("ai_output_note")}</span>
       <button
         type="button"
         onClick={onRegenerate}
-        className="inline-flex flex-none items-center gap-1.5 bg-brand-blue px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light"
+        className="tap inline-flex flex-none items-center gap-1.5 rounded-md bg-brand-blue px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-brand-blue-light"
       >
         <Sparkles size={14} strokeWidth={1.75} />
         {t("ai_generate")}

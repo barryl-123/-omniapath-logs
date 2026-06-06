@@ -42,13 +42,12 @@ body {
 
 /* 动效语言(Stanford×Instagram vibe):扁平但活,Linear/Vercel 手感。
    入场动画都结束于可见态;降级 / 不可见环境用兜底显示,绝不把内容卡成隐形。 */
+/* 只动 transform、不动 opacity:即使动画被节流停帧,内容也始终可见 */
 @keyframes pop-in {
   from {
-    opacity: 0;
     transform: translateY(6px) scale(0.97);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -87,20 +86,27 @@ body {
 .tap:active:not(:disabled) {
   transform: scale(0.97);
 }
+/* Reveal 用 transition(不是 keyframe):隐藏标签页里属性直接跳到终值,绝不卡成隐形 */
 .reveal {
   opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
 }
 .reveal.is-in {
-  animation: reveal-up 0.5s ease-out both;
+  opacity: 1;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .motion-pop,
-  .motion-pulse,
-  .reveal.is-in {
+  .motion-pulse {
     animation: none !important;
   }
   .reveal {
     opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   .tap:active:not(:disabled) {
     transform: none;
@@ -110,11 +116,9 @@ body {
 /* /path 移动版「会生长的路径」动效(节点弹入 / 里程碑脉冲 / 爆发环 / 反应弹跳 / toast) */
 @keyframes op-rise {
   from {
-    opacity: 0;
     transform: translateY(16px) scale(0.96);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
