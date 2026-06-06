@@ -25,49 +25,17 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* 创作地球:bubble 轻微漂浮 */
-@keyframes bobble {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+/* 创作地球:鼠标视差 3D 倾斜(位置/碰撞由 JS 物理驱动) */
+.galaxy-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  will-change: transform;
 }
-
-/* 创作地球:整体缓慢自转,hover 暂停;bubble 反向自转保持正立 */
-@keyframes galaxy-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes galaxy-spin-rev {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(-360deg);
-  }
-}
-.galaxy-rotor {
-  animation: galaxy-spin 90s linear infinite;
-  transform-origin: 50% 50%;
-}
-.galaxy-counter {
-  animation: galaxy-spin-rev 90s linear infinite;
-  transform-origin: 50% 50%;
-}
-.galaxy:hover .galaxy-rotor,
-.galaxy:hover .galaxy-counter {
-  animation-play-state: paused;
+.galaxy-bubble {
+  will-change: left, top;
 }
 @media (prefers-reduced-motion: reduce) {
-  .galaxy-rotor,
-  .galaxy-counter {
-    animation: none !important;
+  .galaxy-3d {
+    transition: none;
   }
 }

@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useMemo, type FormEvent } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useMemo,
+  useCallback,
+  type PointerEvent as RPointerEvent,
+  type FormEvent,
+} from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { project, seedEntries } from "@/data/seed";
 
@@ -47,49 +55,305 @@ function initial(name: string) {
 }
 
 const GOLDEN = 2.39996; // 黄金角 → 螺旋星系分布
-function orbitPos(i: number) {
-  const r = Math.min(42, 16 + 5 * Math.sqrt(i)); // % 距中心
-  const a = i * GOLDEN;
-  return { left: 50 + r * Math.cos(a), top: 50 + r * Math.sin(a) };
+const CENTER_PX = 78;
+
+// 物理参数
+const ROT_SPEED = 0.001; // 空闲缓慢自转(弧度/帧)
+const SPRING = 0.02; // 回到阵型的弹簧力
+const DRAG_SPRING = 0.5; // 跟随指针的拉力
+const DAMP = 0.85; // 阻尼
+const GAP = 1.0; // 碰撞间隙(%)
+const PARALLAX = 9; // 视差最大倾角(deg)
+
+function homeR(i: number) {
+  return Math.min(42, 16 + 5 * Math.sqrt(i));
 }
+function sizeOf(i: number) {
+  return Math.max(34, 50 - i * 1.3);
+}
+
+// 最近邻连线(阵型拓扑,只随数量变化)
+function buildPairs(n: number): [number, number][] {
+  const pos = Array.from({ length: n }, (_, i) => {
+    const r = homeR(i);
+    const a = i * GOLDEN;
+    return { x: 50 + r * Math.cos(a), y: 50 + r * Math.sin(a) };
+  });
+  const pairs: [number, number][] = [];
+  const seen = new Set<string>();
+  pos.forEach((p, i) => {
+    let best = -1;
+    let bd = Infinity;
+    pos.forEach((q, j) => {
+      if (i === j) return;
+      const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = j;
+      }
+    });
+    if (best >= 0) {
+      const lo = Math.min(i, best);
+      const hi = Math.max(i, best);
+      const k = `${lo}-${hi}`;
+      if (!seen.has(k)) {
+        seen.add(k);
+        pairs.push([lo, hi]);
+      }
+    }
+  });
+  return pairs;
+}
+
+type SimNode = {
+  name: string;
+  homeA: number;
+  homeR: number;
+  sizePx: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  hx: number;
+  hy: number;
+  r: number;
+  el: HTMLDivElement | null;
+};
+type SimLine = { a: number; b: number; key: string; el: SVGLineElement | null };
+type Sim = {
+  nodes: SimNode[];
+  lines: SimLine[];
+  rot: number;
+  dragIdx: number;
+  px: number;
+  py: number;
+  hovering: boolean;
+};
 
 export function CreationGlobe() {
   const [joined, setJoined] = useState<Builder[]>([]);
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<Builder>(FEATURED);
 
-  const orbit = [...joined, ...ORBIT_SEED];
+  const orbit = useMemo(() => [...joined, ...ORBIT_SEED], [joined]);
   const total = orbit.length + 1;
   const selIdx = orbit.indexOf(selected);
 
-  // 位置 + 最近邻连线(bubble 之间互相交互的网)
-  const { positions, webPairs } = useMemo(() => {
-    const pos = orbit.map((_, i) => orbitPos(i));
-    const pairs: [number, number][] = [];
-    const seen = new Set<string>();
-    pos.forEach((p, i) => {
-      let best = -1;
-      let bestD = Infinity;
-      pos.forEach((q, j) => {
-        if (i === j) return;
-        const d = (p.left - q.left) ** 2 + (p.top - q.top) ** 2;
-        if (d < bestD) {
-          bestD = d;
-          best = j;
-        }
-      });
-      if (best >= 0) {
-        const k = i < best ? `${i}-${best}` : `${best}-${i}`;
-        if (!seen.has(k)) {
-          seen.add(k);
-          pairs.push([i, best]);
+  const lineDefs = useMemo(() => {
+    const hub = orbit.map((_, i) => ({ a: -1, b: i, key: `h-${i}` }));
+    const web = buildPairs(orbit.length).map(([a, b]) => ({
+      a,
+      b,
+      key: `w-${a}-${b}`,
+    }));
+    return [...hub, ...web];
+  }, [orbit]);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const d3Ref = useRef<HTMLDivElement | null>(null);
+  const simRef = useRef<Sim | null>(null);
+  const bubbleEls = useRef<Map<string, HTMLDivElement>>(new Map());
+  const lineEls = useRef<Map<string, SVGLineElement>>(new Map());
+  const rafRef = useRef(0);
+  const reduceRef = useRef(false);
+  const orbitRef = useRef<Builder[]>(orbit);
+  const dragStart = useRef<{ sx: number; sy: number; moved: boolean } | null>(
+    null,
+  );
+  orbitRef.current = orbit;
+
+  const setPointerPct = useCallback((cx: number, cy: number) => {
+    const r = containerRef.current?.getBoundingClientRect();
+    const s = simRef.current;
+    if (!r || !s) return;
+    s.px = ((cx - r.left) / r.width) * 100;
+    s.py = ((cy - r.top) / r.height) * 100;
+  }, []);
+
+  const onWinMove = useCallback(
+    (e: PointerEvent) => {
+      const ds = dragStart.current;
+      if (ds && (Math.abs(e.clientX - ds.sx) > 4 || Math.abs(e.clientY - ds.sy) > 4))
+        ds.moved = true;
+      setPointerPct(e.clientX, e.clientY);
+    },
+    [setPointerPct],
+  );
+
+  const onWinUp = useCallback(() => {
+    const s = simRef.current;
+    const i = s ? s.dragIdx : -1;
+    if (s) s.dragIdx = -1;
+    window.removeEventListener("pointermove", onWinMove);
+    window.removeEventListener("pointerup", onWinUp);
+    if (i >= 0 && orbitRef.current[i]) setSelected(orbitRef.current[i]);
+    dragStart.current = null;
+  }, [onWinMove]);
+
+  const startDrag = useCallback(
+    (i: number, e: RPointerEvent<HTMLDivElement>) => {
+      const s = simRef.current;
+      if (!s) return;
+      s.dragIdx = i;
+      dragStart.current = { sx: e.clientX, sy: e.clientY, moved: false };
+      setPointerPct(e.clientX, e.clientY);
+      window.addEventListener("pointermove", onWinMove);
+      window.addEventListener("pointerup", onWinUp);
+    },
+    [onWinMove, onWinUp, setPointerPct],
+  );
+
+  // 物理循环
+  const frame = useCallback(() => {
+    const sim = simRef.current;
+    const cont = containerRef.current;
+    if (sim && cont) {
+      const S = cont.clientWidth || 460;
+      if (!sim.hovering && !reduceRef.current) sim.rot += ROT_SPEED;
+      const cR = CENTER_PX / 2 / S * 100;
+      const nodes = sim.nodes;
+
+      for (const n of nodes) {
+        const a = n.homeA + sim.rot;
+        n.hx = 50 + n.homeR * Math.cos(a);
+        n.hy = 50 + n.homeR * Math.sin(a);
+        n.r = n.sizePx / 2 / S * 100;
+      }
+      // 弹簧 / 拖拽
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (sim.dragIdx === i) {
+          n.vx += (sim.px - n.x) * DRAG_SPRING;
+          n.vy += (sim.py - n.y) * DRAG_SPRING;
+        } else {
+          n.vx += (n.hx - n.x) * SPRING;
+          n.vy += (n.hy - n.y) * SPRING;
         }
       }
+      // 碰撞排斥
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 0.001;
+          const min = a.r + b.r + GAP;
+          if (d < min) {
+            const push = ((min - d) / d) * 0.5;
+            dx *= push;
+            dy *= push;
+            a.vx -= dx;
+            a.vy -= dy;
+            b.vx += dx;
+            b.vy += dy;
+          }
+        }
+        // 与中心碰撞(中心固定)
+        let dx = a.x - 50;
+        let dy = a.y - 50;
+        const d = Math.hypot(dx, dy) || 0.001;
+        const min = a.r + cR + GAP;
+        if (d < min) {
+          const push = (min - d) / d;
+          a.vx += dx * push * 0.6;
+          a.vy += dy * push * 0.6;
+        }
+      }
+      // 积分 + 写 DOM
+      for (const n of nodes) {
+        n.vx *= DAMP;
+        n.vy *= DAMP;
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.el) {
+          n.el.style.left = `${n.x}%`;
+          n.el.style.top = `${n.y}%`;
+        }
+      }
+      // 连线跟随
+      for (const ln of sim.lines) {
+        const A = ln.a === -1 ? { x: 50, y: 50 } : nodes[ln.a];
+        const B = nodes[ln.b];
+        if (ln.el && A && B) {
+          ln.el.setAttribute("x1", String(A.x));
+          ln.el.setAttribute("y1", String(A.y));
+          ln.el.setAttribute("x2", String(B.x));
+          ln.el.setAttribute("y2", String(B.y));
+        }
+      }
+    }
+    rafRef.current = requestAnimationFrame(frame);
+  }, []);
+
+  // 启动循环 + 探测 reduced-motion
+  useEffect(() => {
+    reduceRef.current =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    rafRef.current = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [frame]);
+
+  // orbit 变化 → 重建节点(按名字保留位置,新节点从核心飞出)
+  useEffect(() => {
+    const prev = simRef.current?.nodes ?? [];
+    const byName = new Map(prev.map((n) => [n.name, n]));
+    const nodes: SimNode[] = orbit.map((b, i) => {
+      const p = byName.get(b.name);
+      const a = i * GOLDEN;
+      return {
+        name: b.name,
+        homeA: a,
+        homeR: homeR(i),
+        sizePx: sizeOf(i),
+        x: p ? p.x : 50,
+        y: p ? p.y : 50,
+        vx: p ? p.vx : Math.cos(a) * 0.6,
+        vy: p ? p.vy : Math.sin(a) * 0.6,
+        hx: 50,
+        hy: 50,
+        r: 0,
+        el: bubbleEls.current.get(b.name) ?? null,
+      };
     });
-    return { positions: pos, webPairs: pairs };
-    // 位置只取决于数量
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orbit.length]);
+    const lines: SimLine[] = lineDefs.map((d) => ({
+      a: d.a,
+      b: d.b,
+      key: d.key,
+      el: lineEls.current.get(d.key) ?? null,
+    }));
+    simRef.current = {
+      nodes,
+      lines,
+      rot: simRef.current?.rot ?? 0,
+      dragIdx: -1,
+      px: 50,
+      py: 50,
+      hovering: simRef.current?.hovering ?? false,
+    };
+  }, [orbit, lineDefs]);
+
+  function onMove(e: RPointerEvent<HTMLDivElement>) {
+    const s = simRef.current;
+    if (s && s.dragIdx >= 0) setPointerPct(e.clientX, e.clientY);
+    if (reduceRef.current) return;
+    const r = containerRef.current?.getBoundingClientRect();
+    if (!r || !d3Ref.current) return;
+    const dx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const dy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    d3Ref.current.style.transform = `rotateY(${dx * PARALLAX}deg) rotateX(${-dy * PARALLAX}deg)`;
+  }
+  function onEnter() {
+    const s = simRef.current;
+    if (s) s.hovering = true;
+  }
+  function onLeave() {
+    const s = simRef.current;
+    if (s) s.hovering = false;
+    if (d3Ref.current)
+      d3Ref.current.style.transform = "rotateY(0deg) rotateX(0deg)";
+  }
 
   function join(e: FormEvent) {
     e.preventDefault();
@@ -114,95 +378,97 @@ export function CreationGlobe() {
           </h2>
         </div>
         <p className="mt-2 text-[15px] text-brand-gray">
-          {total} 位 builder 在同一个创作地球里公开 build —— 点一个 bubble 看
-          ta 的公开页,输入名字找到你自己。
+          {total} 位 builder 在同一个创作地球里公开 build —— 拖动任意 bubble,
+          移动鼠标地球会跟随倾斜;点一个看 ta 的公开页,输入名字找到你自己。
         </p>
 
         <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_340px]">
-          {/* 创作地球(自转,hover 暂停) */}
-          <div className="galaxy relative mx-auto aspect-square w-full max-w-[460px]">
-            {/* 核心光晕 */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[44%] w-[44%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-tint blur-2xl" />
+          {/* 创作地球(物理 + 3D 视差) */}
+          <div
+            ref={containerRef}
+            onPointerMove={onMove}
+            onPointerEnter={onEnter}
+            onPointerLeave={onLeave}
+            className="galaxy relative mx-auto aspect-square w-full max-w-[460px] touch-none select-none"
+            style={{ perspective: "1000px" }}
+          >
+            <div ref={d3Ref} className="galaxy-3d absolute inset-0">
+              {/* 核心光晕 */}
+              <div
+                className="pointer-events-none absolute left-1/2 top-1/2 h-[44%] w-[44%] rounded-full bg-brand-tint blur-2xl"
+                style={{ transform: "translate(-50%,-50%) translateZ(12px)" }}
+              />
+              {/* 轨道环 */}
+              <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
+              <div className="pointer-events-none absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
 
-            {/* 轨道环 */}
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62%] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
-            <div className="pointer-events-none absolute left-1/2 top-1/2 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-line" />
-
-            {/* 旋转层:连线 + 轨道 bubble */}
-            <div className="galaxy-rotor absolute inset-0">
-              {/* 连接线:核心枢纽 + bubble 互连网 */}
+              {/* 弹性连线网 */}
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="absolute inset-0 h-full w-full"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
                 aria-hidden
               >
-                {positions.map((p, i) => (
-                  <line
-                    key={`hub-${i}`}
-                    x1="50"
-                    y1="50"
-                    x2={p.left}
-                    y2={p.top}
-                    stroke="#0046e0"
-                    strokeOpacity={i === selIdx ? 0.55 : 0.07}
-                    strokeWidth={i === selIdx ? 0.55 : 0.22}
-                  />
-                ))}
-                {webPairs.map(([a, b], i) => {
-                  const pa = positions[a];
-                  const pb = positions[b];
-                  const hot = a === selIdx || b === selIdx;
+                {lineDefs.map((d) => {
+                  const hot = d.b === selIdx || d.a === selIdx;
                   return (
                     <line
-                      key={`web-${i}`}
-                      x1={pa.left}
-                      y1={pa.top}
-                      x2={pb.left}
-                      y2={pb.top}
+                      key={d.key}
+                      ref={(el) => {
+                        if (el) lineEls.current.set(d.key, el);
+                      }}
+                      x1="50"
+                      y1="50"
+                      x2="50"
+                      y2="50"
                       stroke="#0046e0"
-                      strokeOpacity={hot ? 0.4 : 0.16}
-                      strokeWidth={hot ? 0.4 : 0.3}
+                      strokeOpacity={hot ? 0.5 : d.a === -1 ? 0.07 : 0.16}
+                      strokeWidth={hot ? 0.5 : d.a === -1 ? 0.22 : 0.3}
                     />
                   );
                 })}
               </svg>
 
-              {/* 轨道上的 builder(反向自转保持正立) */}
-              {orbit.map((b, i) => {
-                const p = positions[i];
-                const size = Math.max(34, 50 - i * 1.3);
-                return (
-                  <div
-                    key={`${b.name}-${i}`}
-                    className="absolute -translate-x-1/2 -translate-y-1/2"
-                    style={{ left: `${p.left}%`, top: `${p.top}%` }}
-                  >
-                    <div className="galaxy-counter">
-                      <BubbleNode
-                        b={b}
-                        size={size}
-                        delay={(i % 6) * 0.4}
-                        selected={selected === b}
-                        onSelect={() => setSelected(b)}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+              {/* 轨道 bubble(JS 定位 + 可拖拽) */}
+              {orbit.map((b, i) => (
+                <div
+                  key={`${b.name}-${i}`}
+                  ref={(el) => {
+                    if (el) {
+                      bubbleEls.current.set(b.name, el);
+                      const nn = simRef.current?.nodes.find(
+                        (x) => x.name === b.name,
+                      );
+                      el.style.left = `${nn ? nn.x : 50}%`;
+                      el.style.top = `${nn ? nn.y : 50}%`;
+                    }
+                  }}
+                  onPointerDown={(e) => startDrag(i, e)}
+                  className="galaxy-bubble absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none active:cursor-grabbing"
+                >
+                  <BubbleButton
+                    b={b}
+                    size={sizeOf(i)}
+                    selected={selected === b}
+                    onSelect={() => setSelected(b)}
+                  />
+                </div>
+              ))}
 
-            {/* 中心:Yeyang / burbur(固定不转 + 脉冲光环) */}
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <span className="pointer-events-none absolute left-1/2 top-1/2 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-blue/15" />
-              <BubbleNode
-                b={FEATURED}
-                size={78}
-                delay={0}
-                center
-                selected={selected.name === FEATURED.name}
-                onSelect={() => setSelected(FEATURED)}
-              />
+              {/* 中心:Yeyang / burbur(固定 + 脉冲光环 + 景深) */}
+              <div
+                className="absolute left-1/2 top-1/2"
+                style={{ transform: "translate(-50%,-50%) translateZ(40px)" }}
+              >
+                <span className="pointer-events-none absolute left-1/2 top-1/2 h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-blue/15" />
+                <BubbleButton
+                  b={FEATURED}
+                  size={CENTER_PX}
+                  center
+                  selected={selected.name === FEATURED.name}
+                  onSelect={() => setSelected(FEATURED)}
+                />
+              </div>
             </div>
           </div>
 
@@ -227,59 +493,52 @@ export function CreationGlobe() {
           </button>
         </form>
         <p className="mt-2 text-xs text-brand-gray">
-          鼠标移到地球上可暂停旋转。原型演示:真实登录 + 持久化在 Phase 2(Supabase)。
+          可拖动 bubble、鼠标悬停地球倾斜。原型演示:真实登录 + 持久化在 Phase
+          2(Supabase)。
         </p>
       </div>
     </section>
   );
 }
 
-function BubbleNode({
+function BubbleButton({
   b,
   size,
-  delay,
   selected,
   center,
   onSelect,
 }: {
   b: Builder;
   size: number;
-  delay: number;
   selected: boolean;
   center?: boolean;
   onSelect: () => void;
 }) {
   const labelAlways = center || b.you || selected;
   return (
-    <div
+    <button
+      type="button"
+      onClick={onSelect}
+      title={`${b.name} · ${b.project}`}
+      className={`group relative flex items-center justify-center rounded-full font-bold text-white shadow-md transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
+        selected ? "ring-2 ring-brand-blue ring-offset-2" : ""
+      }`}
       style={{
-        animation: `bobble ${center ? 6 : 4.5}s ease-in-out ${delay}s infinite`,
+        width: size,
+        height: size,
+        backgroundColor: colorOf(b.name),
+        fontSize: size * 0.34,
       }}
     >
-      <button
-        type="button"
-        onClick={onSelect}
-        title={`${b.name} · ${b.project}`}
-        className={`group relative flex items-center justify-center rounded-full font-bold text-white shadow-md transition-transform duration-200 hover:z-10 hover:scale-110 focus:outline-none ${
-          selected ? "ring-2 ring-brand-blue ring-offset-2" : ""
+      {initial(b.name)}
+      <span
+        className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-brand-ink transition-opacity ${
+          labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
-        style={{
-          width: size,
-          height: size,
-          backgroundColor: colorOf(b.name),
-          fontSize: size * 0.34,
-        }}
       >
-        {initial(b.name)}
-        <span
-          className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-medium text-brand-ink transition-opacity ${
-            labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-          }`}
-        >
-          {b.you ? "你" : b.name}
-        </span>
-      </button>
-    </div>
+        {b.you ? "你" : b.name}
+      </span>
+    </button>
   );
 }
 
