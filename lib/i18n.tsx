@@ -87,6 +87,45 @@ export const STR: Record<string, Entry> = {
   pf_built_in: { zh: "9 天 build", en: "Built in 9 days" },
   pf_highlights: { zh: "成果亮点", en: "Highlights" },
 
+  // 成长进度(Layer D)
+  tab_progress: { zh: "成长进度", en: "Progress" },
+  pg_intro: {
+    zh: "把课程变成一条可解锁的路 —— 记录越多,关卡越亮。不评分,只看真实行为。",
+    en: "Turn the program into an unlockable path — the more you log, the more lights up. No grades, just real actions.",
+  },
+  pg_streak: { zh: "连续记录", en: "Logging streak" },
+  pg_streak_unit: { zh: "天最长连续", en: "longest streak (days)" },
+  pg_days_logged: { zh: "{x} / {n} 天有记录", en: "{x} / {n} days logged" },
+  pg_path: { zh: "Founder 路径", en: "Founder path" },
+  pg_path_done: { zh: "{x} / {n} 关已解锁", en: "{x} / {n} unlocked" },
+  pg_goal: { zh: "终点", en: "Goal" },
+  pg_next: { zh: "下一关", en: "Next" },
+  pg_evidence: { zh: "证据完整度", en: "Evidence completeness" },
+  pg_evidence_done: {
+    zh: "{x} / {n} 个章节已有证据",
+    en: "{x} / {n} sections backed by evidence",
+  },
+  pg_evidence_note: {
+    zh: "证据越全,作品集越有说服力 —— 这里不给你打分。",
+    en: "Fuller evidence makes a stronger portfolio — no grading here.",
+  },
+  pg_quests: { zh: "闭环任务", en: "Closed-loop quests" },
+  pg_quests_note: {
+    zh: "每条 = 一个「下一个最小验证」。完成一个,路径就往前一步。",
+    en: 'Each = a "next minimal validation." Finish one to move forward.',
+  },
+  pg_quests_progress: { zh: "完成 {x} / {n}", en: "{x} / {n} done" },
+  pg_mark_done: { zh: "标记完成", en: "Mark done" },
+  pg_quest_done: { zh: "已完成", en: "Done" },
+  pg_q_interview: {
+    zh: "本周再找 1 个用户聊 15 分钟,验证一个假设",
+    en: "Talk to 1 more user for 15 min this week to test an assumption",
+  },
+  pg_q_loop: {
+    zh: "把最近一条反馈变成一次具体迭代",
+    en: "Turn your latest feedback into a concrete iteration",
+  },
+
   // growth report
   report_note: {
     zh: "这份报告不给孩子打分。它记录学生在真实项目中做了什么,以及这些行为指向的能力。每一条都能追溯到他自己的记录。",
