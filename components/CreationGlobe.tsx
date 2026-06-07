@@ -79,7 +79,7 @@ const GOLDEN = 2.39996; // 黄金角 → 螺旋星系分布
 const CENTER_PX = 78;
 
 // 物理参数
-const ROT_SPEED = 0.001;
+const DRIFT_SPEED = 0.024; // 全局时间步进(每个球用自己的相位/频率独立漂移)
 const SPRING = 0.02;
 const DRAG_SPRING = 0.5;
 const DAMP = 0.85;
@@ -104,6 +104,14 @@ type SimNode = {
   vy: number;
   hx: number;
   hy: number;
+  bx: number; // 固定基位(home)
+  by: number;
+  ax: number; // 漂移幅度
+  ay: number;
+  fx: number; // 漂移频率
+  fy: number;
+  ph1: number; // 漂移相位
+  ph2: number;
   r: number;
   el: HTMLDivElement | null;
 };
@@ -111,7 +119,7 @@ type SimLine = { a: number; b: number; key: string; el: SVGLineElement | null };
 type Sim = {
   nodes: SimNode[];
   lines: SimLine[];
-  rot: number;
+  t: number;
   dragIdx: number;
   px: number;
   py: number;
@@ -201,14 +209,14 @@ export function CreationGlobe() {
     const cont = containerRef.current;
     if (sim && cont) {
       const S = cont.clientWidth || 460;
-      if (!sim.hovering && !reduceRef.current) sim.rot += ROT_SPEED;
+      if (!sim.hovering && !reduceRef.current) sim.t += DRIFT_SPEED;
       const cR = (CENTER_PX / 2 / S) * 100;
       const nodes = sim.nodes;
 
       for (const n of nodes) {
-        const a = n.homeA + sim.rot;
-        n.hx = 50 + n.homeR * Math.cos(a);
-        n.hy = 50 + n.homeR * Math.sin(a);
+        // 每个球绕自己固定位独立漂移(各自相位/频率/幅度)→ 看着各动各的,不是一起动
+        n.hx = n.bx + n.ax * Math.sin(sim.t * n.fx + n.ph1);
+        n.hy = n.by + n.ay * Math.sin(sim.t * n.fy + n.ph2);
         n.r = (n.sizePx / 2 / S) * 100;
       }
       for (let i = 0; i < nodes.length; i++) {
@@ -310,6 +318,15 @@ export function CreationGlobe() {
         vy: p ? p.vy : 0,
         hx: homeX,
         hy: homeY,
+        bx: homeX,
+        by: homeY,
+        // 每个球各自的漂移参数(保留已有的,避免加入新人时全体重置)
+        ax: p ? p.ax : 2 + Math.random() * 2.4,
+        ay: p ? p.ay : 2 + Math.random() * 2.4,
+        fx: p ? p.fx : 0.4 + Math.random() * 0.8,
+        fy: p ? p.fy : 0.4 + Math.random() * 0.8,
+        ph1: p ? p.ph1 : Math.random() * Math.PI * 2,
+        ph2: p ? p.ph2 : Math.random() * Math.PI * 2,
         r: 0,
         el: bubbleEls.current.get(b.name) ?? null,
       };
@@ -323,7 +340,7 @@ export function CreationGlobe() {
     simRef.current = {
       nodes,
       lines,
-      rot: simRef.current?.rot ?? 0,
+      t: simRef.current?.t ?? 0,
       dragIdx: -1,
       px: 50,
       py: 50,
