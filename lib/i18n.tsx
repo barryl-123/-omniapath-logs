@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  type ReactNode,
+} from "react";
+import Image from "next/image";
 
 export type Lang = "zh" | "en";
 
@@ -10,6 +17,13 @@ type Entry = { zh: string; en: string };
 export const STR: Record<string, Entry> = {
   brand_sub: { zh: "Founder Journey · 创业旅程", en: "Founder Journey" },
   project_label: { zh: "项目", en: "Project" },
+
+  // 全站导航
+  nav_home: { zh: "首页", en: "Home" },
+  nav_journey: { zh: "Founder Journey", en: "Founder Journey" },
+  nav_feed: { zh: "动态", en: "Feed" },
+  nav_mobile: { zh: "移动版", en: "Mobile" },
+  nav_burbur: { zh: "burbur", en: "burbur" },
 
   // build in public
   build_public_btn: { zh: "公开 build", en: "Build in Public" },
@@ -254,13 +268,84 @@ const LangContext = createContext<Ctx>({
 });
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("zh");
+  const [lang, setLangState] = useState<Lang>("zh");
+  const [chosen, setChosen] = useState(true); // 先假定已选(避免 SSR 闪弹窗)
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const sl = localStorage.getItem("omnia_lang");
+      if (sl === "en" || sl === "zh") setLangState(sl);
+      setChosen(localStorage.getItem("omnia_camp") === "1");
+    } catch {
+      /* localStorage 不可用时忽略 */
+    }
+  }, []);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    try {
+      localStorage.setItem("omnia_lang", l);
+    } catch {}
+  };
+  const toggle = () => setLang(lang === "zh" ? "en" : "zh");
   const t = (k: string) => STR[k]?.[lang] ?? k;
-  const toggle = () => setLang((l) => (l === "zh" ? "en" : "zh"));
+  const choose = (l: Lang) => {
+    setLang(l);
+    setChosen(true);
+    try {
+      localStorage.setItem("omnia_camp", "1");
+    } catch {}
+  };
+
   return (
     <LangContext.Provider value={{ lang, setLang, toggle, t }}>
       {children}
+      {mounted && !chosen && <CampGate onChoose={choose} />}
     </LangContext.Provider>
+  );
+}
+
+// 首次进入:选「中文营 / 英文营」→ 决定全站界面语言(双语,随时可在右上角改)
+function CampGate({ onChoose }: { onChoose: (l: Lang) => void }) {
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white/95 px-6 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-lg border border-brand-line bg-white p-8 text-center shadow-xl">
+        <Image
+          src="/omniapath-logo.png"
+          alt="OMNIAPATH"
+          width={860}
+          height={168}
+          priority
+          className="mx-auto h-6 w-auto"
+        />
+        <h2 className="mt-6 text-xl font-bold text-brand-ink">
+          选择你的营 · Choose your camp
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-brand-gray">
+          界面语言随营切换,随时可在右上角更改。
+          <br />
+          Language follows your camp — switch anytime up top.
+        </p>
+        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => onChoose("zh")}
+            className="tap rounded-lg bg-brand-blue px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-blue-light"
+          >
+            中文营
+          </button>
+          <button
+            type="button"
+            onClick={() => onChoose("en")}
+            className="tap rounded-lg border border-brand-line px-4 py-3 text-base font-semibold text-brand-ink transition-colors hover:border-brand-blue"
+          >
+            English Camp
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

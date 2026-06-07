@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Trophy } from "lucide-react";
-import { LangProvider, useLang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { TabNav } from "./TabNav";
@@ -121,19 +121,17 @@ export function App() {
     feedbacks,
   });
 
-  return (
-    <LangProvider>
-      {mode === "public" ? (
-        <PublicView
-          entries={entries}
-          sections={sections}
-          interviews={interviews}
-          iterations={iterations}
-          feedbacks={feedbacks}
-          onExit={() => setMode("private")}
-        />
-      ) : (
-        <div className="flex min-h-screen flex-col">
+  return mode === "public" ? (
+    <PublicView
+      entries={entries}
+      sections={sections}
+      interviews={interviews}
+      iterations={iterations}
+      feedbacks={feedbacks}
+      onExit={() => setMode("private")}
+    />
+  ) : (
+    <div className="flex min-h-screen flex-col">
           <CelebrationToast show={celebrate} mkey={celebrateKey} />
           <SiteNav />
           <Header onBuildInPublic={() => setMode("public")} />
@@ -216,8 +214,6 @@ export function App() {
 
           <Footer />
         </div>
-      )}
-    </LangProvider>
   );
 }
 

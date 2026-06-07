@@ -3,18 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/lib/i18n";
 
-// 统一的全站顶部导航 —— 落地页 / 工作台 / burbur 共用,保证连贯
+// 统一的全站顶部导航 —— 各页共用,保证连贯
 const NAV = [
-  { href: "/", label: "首页" },
-  { href: "/app", label: "Founder Journey" },
-  { href: "/feed", label: "动态" },
-  { href: "/path", label: "移动版" },
-  { href: "/burbur", label: "burbur" },
+  { href: "/", key: "nav_home" },
+  { href: "/app", key: "nav_journey" },
+  { href: "/feed", key: "nav_feed" },
+  { href: "/path", key: "nav_mobile" },
+  { href: "/burbur", key: "nav_burbur" },
 ];
 
 export function SiteNav() {
   const pathname = usePathname();
+  const { t } = useLang();
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -44,7 +46,7 @@ export function SiteNav() {
                     : "text-brand-gray hover:text-brand-ink"
                 }`}
               >
-                {n.label}
+                {t(n.key)}
               </Link>
             ))}
           </nav>
