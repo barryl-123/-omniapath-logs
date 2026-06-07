@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export type Lang = "zh" | "en";
 
@@ -422,6 +423,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
 
 // 首次进入:选「中文营 / 英文营」→ 决定全站界面语言(双语,随时可在右上角改)
 function CampGate({ onChoose }: { onChoose: (l: Lang) => void }) {
+  const router = useRouter();
+  // 选营即「进门」→ 设定语言并落到首页(语言已持久化,导航/刷新都保持)
+  const pick = (l: Lang) => {
+    onChoose(l);
+    router.push("/");
+  };
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-white/95 px-6 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-lg border border-brand-line bg-white p-8 text-center shadow-xl">
@@ -444,14 +451,14 @@ function CampGate({ onChoose }: { onChoose: (l: Lang) => void }) {
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
-            onClick={() => onChoose("zh")}
+            onClick={() => pick("zh")}
             className="tap rounded-lg bg-brand-blue px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-blue-light"
           >
             中文营
           </button>
           <button
             type="button"
-            onClick={() => onChoose("en")}
+            onClick={() => pick("en")}
             className="tap rounded-lg border border-brand-line px-4 py-3 text-base font-semibold text-brand-ink transition-colors hover:border-brand-blue"
           >
             English Camp
