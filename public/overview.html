@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OMNIAPATH · Founder Journey — 一页看懂</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --blue: #0046e0;
+        --blue2: #4a9eff;
+        --ink: #0a0a0a;
+        --gray: #555a66;
+        --line: #e6e8ee;
+        --tint: #f2f6ff;
+        --soft: #fafbff;
+        --white: #fff;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-font-smoothing: antialiased;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family:
+          Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system,
+          sans-serif;
+        color: var(--ink);
+        background: var(--white);
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--blue);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--tint);
+        color: var(--blue);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      section {
+        padding: 56px 0;
+        border-top: 1px solid var(--line);
+      }
+      h2.sec {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--gray);
+        margin-bottom: 22px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 22px;
+        background: var(--white);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .g3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .g4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .num {
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--blue);
+        font-variant-numeric: tabular-nums;
+      }
+      .ctitle {
+        font-size: 17px;
+        font-weight: 700;
+        margin: 10px 0 6px;
+      }
+      .ctext {
+        font-size: 14.5px;
+        color: var(--gray);
+      }
+      .muted {
+        color: var(--gray);
+      }
+      .tag {
+        display: inline-block;
+        background: var(--tint);
+        color: var(--blue);
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      /* hero */
+      .hero {
+        background:
+          radial-gradient(
+            1100px 380px at 75% -10%,
+            rgba(74, 158, 255, 0.14),
+            transparent 60%
+          ),
+          var(--white);
+        padding: 30px 0 60px;
+        border-top: 4px solid var(--blue);
+      }
+      .brandbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 0 36px;
+      }
+      .brandbar b {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--blue);
+        letter-spacing: 0.4px;
+      }
+      .brandbar span {
+        color: var(--gray);
+        font-size: 14px;
+      }
+      h1 {
+        font-size: 46px;
+        line-height: 1.12;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        margin: 20px 0 0;
+      }
+      h1 em {
+        font-style: italic;
+        color: var(--blue);
+      }
+      .lede {
+        font-size: 18px;
+        color: var(--gray);
+        max-width: 640px;
+        margin-top: 18px;
+      }
+      .en {
+        color: #9aa1ad;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+      }
+      /* loop */
+      .loop {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .step {
+        flex: 1 1 150px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px;
+        background: var(--soft);
+      }
+      .step .k {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--blue);
+        letter-spacing: 0.5px;
+      }
+      .step .v {
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .step .d {
+        font-size: 12.5px;
+        color: var(--gray);
+        margin-top: 4px;
+      }
+      .arrow {
+        align-self: center;
+        color: var(--blue2);
+        font-weight: 800;
+        font-size: 20px;
+      }
+      .loopback {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--gray);
+      }
+      /* example timeline */
+      .tl {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .row {
+        display: flex;
+        gap: 16px;
+        padding-bottom: 18px;
+      }
+      .rail {
+        position: relative;
+        width: 14px;
+        flex: none;
+        display: flex;
+        justify-content: center;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--white);
+        border: 2px solid var(--line);
+        margin-top: 4px;
+        z-index: 1;
+      }
+      .dot.on {
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+      .line {
+        position: absolute;
+        top: 6px;
+        bottom: -4px;
+        width: 2px;
+        background: var(--line);
+      }
+      .row:last-child .line {
+        display: none;
+      }
+      .rbody h4 {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .rbody p {
+        font-size: 14px;
+        color: var(--gray);
+        margin-top: 3px;
+      }
+      .day {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue);
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 32px 0 48px;
+      }
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      @media (max-width: 720px) {
+        h1 {
+          font-size: 33px;
+        }
+        .g3,
+        .g4 {
+          grid-template-columns: 1fr;
+        }
+        .lede {
+          font-size: 16px;
+        }
+        section {
+          padding: 40px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HERO -->
+    <header class="hero">
+      <div class="wrap">
+        <div class="brandbar">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path
+              d="M4 19 L12 11 L20 4"
+              stroke="#0046E0"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle cx="4" cy="19" r="2.4" fill="#fff" stroke="#555A66" stroke-width="2" />
+            <circle cx="12" cy="11" r="2.4" fill="#fff" stroke="#4A9EFF" stroke-width="2" />
+            <circle cx="20" cy="4" r="3" fill="#0046E0" />
+          </svg>
+          <b>OMNIAPATH</b>
+          <span>· Founder Journey</span>
+        </div>
+
+        <span class="pill">暑期 9 天 · Builder 体验营</span>
+        <h1>
+          把真实的创业过程,<br />
+          变成<em>拿得出手的成长作品集</em>
+        </h1>
+        <p class="lede">
+          学生在 9 天里做一个<strong>真实项目</strong>。每一次用户访谈、每一次产品迭代、每一次反馈,
+          都被自动沉淀成一份可展示、可分享的个人成长档案(ePortfolio)。
+        </p>
+        <p style="margin-top: 22px">
+          <span class="pill">发的时候像 Instagram,沉淀出来像 Stanford</span>
+        </p>
+      </div>
+    </header>
+
+    <!-- WHAT IT IS -->
+    <section style="border-top: none">
+      <div class="wrap">
+        <h2 class="sec">一句话看懂 · What it is</h2>
+        <div class="card" style="border-color: #cdd8f5; background: var(--soft)">
+          <p style="font-size: 20px; font-weight: 600; line-height: 1.5">
+            OMNIAPATH Founder Journey 把<strong style="color: var(--blue)">「过程」变成「证据」</strong>。
+            学生边 build 边记录,系统自动整理成成长叙事——
+            <span class="muted">不是事后临时包装一个作品集,而是边做边长出来。</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">为什么需要 · The problem</h2>
+        <div class="grid g3">
+          <div class="card">
+            <div class="num">01</div>
+            <div class="ctitle">做了真东西,却留不下</div>
+            <div class="ctext">
+              学生真的访谈了用户、做了产品、被拒了又改——但过几天,几乎什么证据都没留下。
+            </div>
+          </div>
+          <div class="card">
+            <div class="num">02</div>
+            <div class="ctitle">作品集要么空、要么假</div>
+            <div class="ctext">
+              临到申请才回头包装,做出来的东西看不出真实能力,也经不起追问。
+            </div>
+          </div>
+          <div class="card">
+            <div class="num">03</div>
+            <div class="ctitle">看不到真实成长</div>
+            <div class="ctext">
+              家长、大学、雇主只能看到一个结果,看不到背后的思考、迭代和韧性。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOOP -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">核心闭环 · The closed loop</h2>
+        <div class="loop">
+          <div class="step">
+            <div class="k">INPUT</div>
+            <div class="v">记录</div>
+            <div class="d">访谈 / 原型 / 反馈 / 视频,一句话也行</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="step">
+            <div class="k">AI</div>
+            <div class="v">AI 整理</div>
+            <div class="d">提炼信号、识别假设、给出追问</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="step">
+            <div class="k">OUTPUT</div>
+            <div class="v">作品集</div>
+            <div class="d">7 章节成长档案 + 可追溯证据</div>
+          </div>
+          <div class="arrow">→</div>
+          <div class="step">
+            <div class="k">SOCIAL</div>
+            <div class="v">同伴动态</div>
+            <div class="d">cohort 内公开 build,互相鼓励</div>
+          </div>
+        </div>
+        <p class="loopback">
+          ↺ 同一条内容,既是动态里的 post,也是作品集里的 evidence——
+          <strong>发一次,三处同步</strong>;产出再回喂下一次记录。
+        </p>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">产品体验 · Four surfaces</h2>
+        <div class="grid g4">
+          <div class="card">
+            <div class="ctitle">创作地球 <span class="en">Build-in-public galaxy</span></div>
+            <div class="ctext">
+              同一期学生在一个「创作地球」里公开 build,每个人是一颗星球,互相看得见。
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">成长路径 <span class="en">Living path</span></div>
+            <div class="ctext">
+              从第一个想法 → 第一个付费用户,关卡逐个解锁。游戏化,但每一关都挂真实行为。
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">作品集 <span class="en">Stanford-style showcase</span></div>
+            <div class="ctext">
+              7 个章节的展柜 + 可上传证据(图 / 视频 / 链接),可分享给大学、雇主。
+            </div>
+          </div>
+          <div class="card">
+            <div class="ctitle">同伴动态 <span class="en">Supervised cohort feed</span></div>
+            <div class="ctext">
+              Instagram 式 post + 鼓励式反应(不做点赞排行),锁在被监督的 cohort 内、内容过审。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL EXAMPLE -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">一个真实例子 · One student, end to end</h2>
+        <div class="card">
+          <p style="margin-bottom: 4px">
+            <strong>Yeyang</strong>,项目 <span class="tag">burbur</span>
+            <span class="muted">—— 一个把客户信息和每次会议对话都存得下、找得到、还能驱动下一步的闭环工作流。</span>
+          </p>
+          <div class="tl" style="margin-top: 18px">
+            <div class="row">
+              <div class="rail"><span class="line"></span><span class="dot on"></span></div>
+              <div class="rbody">
+                <div class="day">Day 1</div>
+                <h4>第一个想法</h4>
+                <p>团队每天开会聊客户,但聊完就忘——想做个把对话都存下来、还能提醒自己的工具。</p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rail"><span class="line"></span><span class="dot"></span></div>
+              <div class="rbody">
+                <div class="day">Day 2</div>
+                <h4>访谈 5 个团队</h4>
+                <p>一致痛点是「信息散」;有人点醒:光存没用,得到点主动提醒我。</p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rail"><span class="line"></span><span class="dot"></span></div>
+              <div class="rbody">
+                <div class="day">Day 3</div>
+                <h4>零成本做出第一个 MVP</h4>
+                <p>一个表单 + 表格就上线了,第一条会议记录进去了。</p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rail"><span class="line"></span><span class="dot"></span></div>
+              <div class="rbody">
+                <div class="day">Day 3</div>
+                <h4>被拒后迭代</h4>
+                <p>发现「录了没人回头看」,改成每天自动把昨天的下一步推给你——让产出回喂输入。</p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="rail"><span class="dot on"></span></div>
+              <div class="rbody">
+                <div class="day">Day 7</div>
+                <h4>跑通闭环,通往首位付费用户</h4>
+                <p>3 个团队开始试用。整段过程自动变成了她的作品集、成长报告和家长周报。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY DIFFERENT -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">和别的不一样 · Why it's different</h2>
+        <div class="grid g3">
+          <div class="card">
+            <div class="ctitle">记录过程,不打分</div>
+            <div class="ctext">不给孩子评级,只记录他在真实项目里做了什么、指向什么能力。</div>
+          </div>
+          <div class="card">
+            <div class="ctitle">每条都可追溯</div>
+            <div class="ctext">作品集里的每一句,都能追到学生自己的真实记录——经得起追问。</div>
+          </div>
+          <div class="card">
+            <div class="ctitle">AI 是作品集助手</div>
+            <div class="ctext">AI 把零散证据整理成成长叙事,不是又一个聊天教练。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATUS -->
+    <section>
+      <div class="wrap">
+        <h2 class="sec">现在 & 下一步 · Status & next</h2>
+        <div class="grid g3">
+          <div class="card" style="background: var(--soft)">
+            <div class="tag">现在</div>
+            <div class="ctext" style="margin-top: 10px">
+              9 天营的前端体验已跑通:记录 → 作品集 → 同伴动态的闭环,移动优先、一处发布三处同步。
+            </div>
+          </div>
+          <div class="card" style="background: var(--soft)">
+            <div class="tag">Phase 2</div>
+            <div class="ctext" style="margin-top: 10px">
+              多学生 cohort + 视频优先 + 内容审核;真实账号与数据持久化。
+            </div>
+          </div>
+          <div class="card" style="background: var(--soft)">
+            <div class="tag">北极星</div>
+            <div class="ctext" style="margin-top: 10px">
+              建在<strong style="color: var(--blue)">阿里云</strong>上的青少年成长数据基础设施(OSS 存媒体 · 百炼 / 通义千问做 AI 洞察)。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap foot">
+        <div style="display: flex; align-items: center; gap: 9px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M4 19 L12 11 L20 4" stroke="#0046E0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="4" cy="19" r="2.4" fill="#fff" stroke="#555A66" stroke-width="2" />
+            <circle cx="12" cy="11" r="2.4" fill="#fff" stroke="#4A9EFF" stroke-width="2" />
+            <circle cx="20" cy="4" r="3" fill="#0046E0" />
+          </svg>
+          <b style="color: var(--blue); font-weight: 800">OMNIAPATH</b>
+        </div>
+        <span class="muted" style="font-size: 14px">From First Idea to First Customer</span>
+      </div>
+    </footer>
+  </body>
+</html>
