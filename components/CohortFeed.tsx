@@ -3,7 +3,6 @@
 import { useState, useRef, type ChangeEvent } from "react";
 import { Users, Eye, Send, ImagePlus, X } from "lucide-react";
 import {
-  feedPosts,
   REACTIONS,
   authorColor,
   authorInitial,
@@ -12,17 +11,17 @@ import {
   type FeedMedia,
   type ReactionKind,
 } from "@/data/feed";
+import { useStore, store } from "@/lib/store";
 import { Reveal } from "./Reveal";
 
 // Cohort 内部动态(Layer A/B/C 前端预览)。红线:cohort 内可见 / 鼓励反应非点赞 /
 // 导师可见 / 无公开链接·粉丝·排行。真实版需 Phase 2 后端 + 内容安全审核。前端 demo,不持久化。
 export function CohortFeed() {
-  const [posts, setPosts] = useState<FeedPost[]>(feedPosts);
+  const { feedPosts: posts } = useStore();
   const [mine, setMine] = useState<Record<string, Set<ReactionKind>>>({});
   const [draft, setDraft] = useState("");
   const [media, setMedia] = useState<FeedMedia | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const idRef = useRef(0);
 
   function react(postId: string, kind: ReactionKind) {
     setMine((prev) => {
@@ -47,20 +46,15 @@ export function CohortFeed() {
   function publish() {
     const text = draft.trim();
     if (!text && !media) return;
-    idRef.current += 1;
-    setPosts((p) => [
-      {
-        id: `me-${idRef.current}`,
-        author: "你",
-        project: "我的项目",
-        day: "今天",
-        kind: "进展",
-        text,
-        media: media ?? undefined,
-        reactions: { useful: 0, respect: 0, smart_pivot: 0, want_more: 0 },
-      },
-      ...p,
-    ]);
+    // 发到动态 → 同时沉淀进 /app 的时间线 + 作品集(三处同步)
+    store.publish({
+      text,
+      type: "progress",
+      media: media ? { kind: media.type, url: media.url } : null,
+      toFeed: true,
+      author: "你",
+      project: "我的项目",
+    });
     setDraft("");
     setMedia(null);
   }

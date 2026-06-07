@@ -8,6 +8,7 @@ import type {
   EvidenceCard,
   PortfolioSection,
 } from "@/data/types";
+import type { FeedPost } from "@/data/feed";
 import { ENTRY_TYPE_ORDER } from "@/data/labels";
 import { useLang } from "@/lib/i18n";
 
@@ -28,10 +29,12 @@ export function Composer({
   onAdd,
   sections,
   onAddEvidence,
+  onPublishFeed,
 }: {
   onAdd: (entry: LogEntry) => void;
   sections: PortfolioSection[];
   onAddEvidence: (e: EvidenceCard) => void;
+  onPublishFeed?: (p: FeedPost) => void;
 }) {
   const { t, lang } = useLang();
   const [text, setText] = useState("");
@@ -41,6 +44,7 @@ export function Composer({
   const [section, setSection] = useState<string>(TYPE_SECTION.progress);
   const [touched, setTouched] = useState(false);
   const [sank, setSank] = useState<string | null>(null);
+  const [toFeed, setToFeed] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const canSubmit = text.trim().length > 0 || !!media;
@@ -93,6 +97,20 @@ export function Composer({
       fileName: media?.name,
       url: media?.url,
     });
+
+    // 同时发到 cohort 动态(三处同步)
+    if (toFeed && onPublishFeed) {
+      onPublishFeed({
+        id: `me-${crypto.randomUUID()}`,
+        author: "你",
+        project: "我的项目",
+        day: t("today"),
+        kind: t(`type_${type}`),
+        text: body || (media ? media.name : ""),
+        media: media ? { type: media.kind, url: media.url } : undefined,
+        reactions: { useful: 0, respect: 0, smart_pivot: 0, want_more: 0 },
+      });
+    }
 
     setSank(labelOf(section));
     setText("");
@@ -199,6 +217,16 @@ export function Composer({
           ))}
         </select>
       </div>
+
+      <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-[13px] text-brand-gray">
+        <input
+          type="checkbox"
+          checked={toFeed}
+          onChange={(e) => setToFeed(e.target.checked)}
+          className="h-3.5 w-3.5 accent-brand-blue"
+        />
+        同时发到 cohort 动态
+      </label>
 
       {/* 关键数据 + 提交 */}
       <div className="mt-3 flex flex-col gap-3 border-t border-brand-line pt-3 sm:flex-row sm:items-center">

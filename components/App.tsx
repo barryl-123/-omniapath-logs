@@ -20,7 +20,6 @@ import { type TabKey } from "./tabs";
 import {
   student,
   project,
-  seedEntries,
   seedInterviews,
   seedIterations,
   seedFeedbacks,
@@ -34,12 +33,12 @@ import {
   generateDigest,
 } from "@/lib/insights";
 import { computeMilestones, MILESTONE_LABELS } from "@/lib/journey";
+import { useStore, store } from "@/lib/store";
 import type {
   LogEntry,
   InterviewLog,
   IterationEvent,
   FeedbackItem,
-  EvidenceCard,
   PortfolioSection,
   Capability,
   DigestContent,
@@ -53,13 +52,14 @@ export function App() {
   const [celebrateKey, setCelebrateKey] = useState<string | null>(null);
   const [justUnlocked, setJustUnlocked] = useState<string[]>([]);
 
-  // 录入 input
-  const [entries, setEntries] = useState<LogEntry[]>(seedEntries);
+  // 跨路由共享(时间线 entry + 作品集 evidence + cohort 动态 post)
+  const { entries, evidence } = useStore();
+
+  // 录入 input(/app 本地)
   const [interviews, setInterviews] = useState<InterviewLog[]>(seedInterviews);
   const [iterations, setIterations] =
     useState<IterationEvent[]>(seedIterations);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>(seedFeedbacks);
-  const [evidence, setEvidence] = useState<EvidenceCard[]>([]);
 
   // 产出 output(由 AI 从录入生成,可手动微调)
   const [sections, setSections] =
@@ -89,7 +89,7 @@ export function App() {
       .filter((m, i) => m.done && !before[i].done)
       .map((m) => m.key);
 
-    setEntries(next);
+    store.addEntry(entry);
     setTab("timeline");
 
     if (newly.length > 0 || entry.type === "milestone") {
@@ -100,10 +100,10 @@ export function App() {
     }
   }
   function updateEntry(updated: LogEntry) {
-    setEntries((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+    store.updateEntry(updated);
   }
   function deleteEntry(id: string) {
-    setEntries((prev) => prev.filter((e) => e.id !== id));
+    store.deleteEntry(id);
   }
   function updateSection(index: number, body: string) {
     setSections((prev) =>
@@ -153,7 +153,8 @@ export function App() {
                 <Composer
                   onAdd={addEntry}
                   sections={sections}
-                  onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
+                  onAddEvidence={store.addEvidence}
+                  onPublishFeed={store.addFeedPost}
                 />
                 <Timeline
                   entries={entries}
@@ -194,13 +195,9 @@ export function App() {
                 iterations={iterations}
                 feedbacks={feedbacks}
                 evidence={evidence}
-                onAddEvidence={(e) => setEvidence((p) => [e, ...p])}
-                onUpdateEvidence={(u) =>
-                  setEvidence((p) => p.map((e) => (e.id === u.id ? u : e)))
-                }
-                onDeleteEvidence={(id) =>
-                  setEvidence((p) => p.filter((e) => e.id !== id))
-                }
+                onAddEvidence={store.addEvidence}
+                onUpdateEvidence={store.updateEvidence}
+                onDeleteEvidence={store.deleteEvidence}
               />
             )}
             {tab === "report" && (
