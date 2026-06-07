@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useLang } from "@/lib/i18n";
 import {
   Lightbulb,
   Users,
@@ -161,6 +162,7 @@ function PathNode({
 }) {
   const Icon = TYPE_ICON[stage.type as keyof typeof TYPE_ICON];
   const ms = "milestone" in stage && stage.milestone;
+  const { lang } = useLang();
   return (
     <div
       style={{
@@ -252,7 +254,7 @@ function PathNode({
             }}
           >
             <Icon size={14} strokeWidth={1.9} color={ms ? C.deepBlue : C.gray} />
-            {stage.label}
+            {lang === "en" ? stage.en : stage.label}
           </span>
           <span
             style={{
@@ -263,7 +265,7 @@ function PathNode({
               textTransform: "uppercase",
             }}
           >
-            {stage.en}
+            {lang === "en" ? stage.label : stage.en}
           </span>
         </div>
         <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65, color: C.ink }}>
@@ -292,6 +294,7 @@ function PathNode({
 }
 
 export function PathMobile() {
+  const { t } = useLang();
   const [revealed, setRevealed] = useState(2);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState(false);
@@ -321,10 +324,10 @@ export function PathMobile() {
   const pct = mounted ? Math.round((revealed / total) * 100) : 0;
 
   const NAV = [
-    { key: "home", Icon: Home, label: "路径" },
-    { key: "feed", Icon: Layers, label: "动态" },
-    { key: "folio", Icon: FileText, label: "作品集" },
-    { key: "me", Icon: User, label: "我" },
+    { key: "home", Icon: Home, label: "pm_path" },
+    { key: "feed", Icon: Layers, label: "nav_feed" },
+    { key: "folio", Icon: FileText, label: "tab_portfolio" },
+    { key: "me", Icon: User, label: "pm_me" },
   ];
 
   return (
@@ -388,7 +391,8 @@ export function PathMobile() {
                   boxShadow: "0 6px 20px rgba(0,70,224,.35)",
                 }}
               >
-                <Trophy size={14} strokeWidth={2} /> 里程碑达成 · First customer
+                <Trophy size={14} strokeWidth={2} /> {t("cel_milestone")} · First
+                customer
               </div>
             </div>
           )}
@@ -410,7 +414,7 @@ export function PathMobile() {
               </span>
             </div>
             <div style={{ marginTop: 8, fontSize: 12.5, color: C.gray }}>
-              <b style={{ color: C.ink }}>Yeyang</b> · 项目「burbur」
+              <b style={{ color: C.ink }}>Yeyang</b> · {t("pm_project")}
             </div>
 
             {/* progress + streak */}
@@ -439,7 +443,7 @@ export function PathMobile() {
                     textTransform: "uppercase",
                   }}
                 >
-                  通往第一个付费用户
+                  {t("pp_toward")}
                 </span>
                 <span
                   style={{
@@ -451,7 +455,8 @@ export function PathMobile() {
                     color: C.deepBlue,
                   }}
                 >
-                  <Flame size={13} strokeWidth={2} /> 连续 7 天
+                  <Flame size={13} strokeWidth={2} />{" "}
+                  {t("pp_streak").replace("{x}", "7")}
                 </span>
               </div>
               <div
@@ -473,7 +478,9 @@ export function PathMobile() {
                 />
               </div>
               <div style={{ marginTop: 8, fontSize: 12, color: C.gray }}>
-                {Math.min(revealed, total)} / {total} 个关键节点
+                {t("pp_nodes")
+                  .replace("{x}", String(Math.min(revealed, total)))
+                  .replace("{n}", String(total))}
               </div>
             </div>
 
@@ -521,7 +528,7 @@ export function PathMobile() {
                     textTransform: "uppercase",
                   }}
                 >
-                  起点
+                  {t("pm_origin")}
                 </span>
               </div>
             </div>
@@ -558,7 +565,7 @@ export function PathMobile() {
               }}
             >
               <Video size={18} strokeWidth={2} />
-              {done ? "今天已记录" : "记录今天 · 拍一段"}
+              {done ? t("pm_done") : t("pm_capture")}
             </button>
           </div>
 
@@ -587,7 +594,7 @@ export function PathMobile() {
                 >
                   <Icon size={20} strokeWidth={on ? 2.2 : 1.8} />
                   <span style={{ fontSize: 10, fontWeight: on ? 700 : 500 }}>
-                    {label}
+                    {t(label)}
                   </span>
                 </button>
               );

@@ -25,6 +25,119 @@ export const STR: Record<string, Entry> = {
   nav_mobile: { zh: "移动版", en: "Mobile" },
   nav_burbur: { zh: "burbur", en: "burbur" },
 
+  // 落地页
+  lp_badge: {
+    zh: "暑假夏令营 · 9 天 Builder 体验",
+    en: "Summer camp · 9-day builder sprint",
+  },
+  lp_hero1: { zh: "9 天,把想法变成", en: "In 9 days, turn an idea into" },
+  lp_hero2: { zh: "真实项目成长档案", en: "a real project growth portfolio" },
+  lp_sub: {
+    zh: "每次用户访谈、每次产品迭代、每次反馈循环,都自动沉淀成一个可展示、可分享的个人 ePortfolio。营期结束后还可以继续孵化。",
+    en: "Every user interview, iteration, and feedback loop auto-compounds into a shareable personal ePortfolio — keep incubating after camp.",
+  },
+  lp_cta: { zh: "开始创建项目", en: "Start your project" },
+  lp_loop_title: { zh: "核心闭环", en: "The core loop" },
+  lp_loop1_t: { zh: "每天记录", en: "Log daily" },
+  lp_loop1_d: {
+    zh: "上传访谈、原型、反馈和反思",
+    en: "Upload interviews, prototypes, feedback, reflections",
+  },
+  lp_loop2_t: { zh: "AI 整理", en: "AI organizes" },
+  lp_loop2_d: {
+    zh: "AI 提炼信号、识别假设、给出追问",
+    en: "AI distills signals, flags assumptions, asks follow-ups",
+  },
+  lp_loop3_t: { zh: "Portfolio 更新", en: "Portfolio updates" },
+  lp_loop3_d: {
+    zh: "自动生成成长时间线和证据页面",
+    en: "Auto-builds your growth timeline + evidence pages",
+  },
+  lp_loop4_t: { zh: "分享展示", en: "Share it" },
+  lp_loop4_d: {
+    zh: "生成可分享链接,给导师 / 家长 / 申请方看",
+    en: "A shareable link for mentors / parents / admissions",
+  },
+  lp_records_title: { zh: "PORTFOLIO 会记录什么", en: "What the portfolio captures" },
+  lp_rec_interview: { zh: "用户访谈", en: "User interviews" },
+  lp_rec_prototype: { zh: "产品迭代", en: "Iterations" },
+  lp_rec_feedback: { zh: "用户反馈", en: "Feedback" },
+  lp_rec_decision: { zh: "关键决策", en: "Key decisions" },
+  lp_rec_reflection: { zh: "每周反思", en: "Weekly reflection" },
+  lp_rec_timeline: { zh: "成长时间线", en: "Growth timeline" },
+
+  // 动态 /feed
+  feed_title: { zh: "动态 · Cohort 内部", en: "Feed · Inside your cohort" },
+  feed_banner1: { zh: "被监督的同伴流", en: "A supervised peer feed" },
+  feed_banner2: {
+    zh: "——仅同一期 cohort、审核通过、本人选择分享的内容可见;导师全程可见、可下架。",
+    en: " — only same-cohort, approved, opt-in posts are visible; mentors see all and can take posts down.",
+  },
+  feed_banner3: {
+    zh: "无公开链接 / 无粉丝 / 无点赞排行",
+    en: "No public links / no followers / no like leaderboard",
+  },
+  feed_banner4: {
+    zh: "。反应是给作者的鼓励信号,不是人气分。(Phase 2 预览 · 真实版需登录 + 审核 + 阿里云 OSS)",
+    en: ". Reactions are encouragement signals for the author, not popularity scores. (Phase 2 preview · real version needs login + moderation + Alibaba OSS)",
+  },
+  feed_ph: {
+    zh: "发一条 build 动态到本期 cohort……",
+    en: "Post a build update to your cohort…",
+  },
+  feed_visible: { zh: "仅本期 cohort · 导师可见", en: "Cohort-only · mentor-visible" },
+  feed_publish: { zh: "发布", en: "Post" },
+  feed_media_note: {
+    zh: "图片 / 视频:真实版会先过内容安全审核才进 feed(Phase 2)。原型不持久化。",
+    en: "Image / video: the real version runs content-safety moderation before posting (Phase 2). Prototype isn't persisted.",
+  },
+  feed_mentor: { zh: "导师可见", en: "Mentor-visible" },
+  fr_useful: { zh: "我会用", en: "I'd use it" },
+  fr_respect: { zh: "respect", en: "respect" },
+  fr_smart_pivot: { zh: "聪明的转向", en: "smart pivot" },
+  fr_want_more: { zh: "想看后续", en: "want more" },
+
+  // 移动版 /path
+  pm_project: { zh: "项目「burbur」", en: "building 「burbur」" },
+  pm_origin: { zh: "起点", en: "Start" },
+  pm_path: { zh: "路径", en: "Path" },
+  pm_me: { zh: "我", en: "Me" },
+  pm_capture: { zh: "记录今天 · 拍一段", en: "Log today · record" },
+  pm_done: { zh: "今天已记录", en: "Logged today" },
+
+  // 创作地球 CreationGlobe
+  cg_title: {
+    zh: "创作地球 · Build in Public",
+    en: "Creation Galaxy · Build in Public",
+  },
+  cg_sub: {
+    zh: "{n} 位 builder 在同一个创作地球里公开 build —— 每个人都是一颗星球。拖动任意 bubble,移动鼠标地球会倾斜;点一个看 ta 的公开页。",
+    en: "{n} builders building in public in one galaxy — each is a planet. Drag any bubble, move your mouse to tilt, click one to open their public page.",
+  },
+  cg_input_ph: {
+    zh: "输入你的名字,落到创作地球上",
+    en: "Type your name to land on the galaxy",
+  },
+  cg_find: { zh: "找到我", en: "Find me" },
+  cg_hint: {
+    zh: "可拖动星球、鼠标悬停地球倾斜;点右侧卡片头像上传你的照片。原型演示:真实登录 + 持久化在 Phase 2(Supabase)。",
+    en: "Drag planets, hover to tilt; tap the card avatar to upload your photo. Prototype — real login + persistence in Phase 2 (Supabase).",
+  },
+  cg_you: { zh: "你", en: "You" },
+  cg_building: { zh: "正在公开 build ·", en: "Building in public ·" },
+  cg_public: { zh: "公开页", en: "Public" },
+  cg_open_full: { zh: "打开完整公开页", en: "Open full public page" },
+  cg_go_build: { zh: "去工作台 build", en: "Go build in the workspace" },
+  cg_you_empty: {
+    zh: "这是你的位置。点头像上传照片,开始记录,你的公开页就会在这里长出来。",
+    en: "This is your spot. Tap the avatar to add a photo, start logging, and your public page grows here.",
+  },
+  cg_isbuild: { zh: " 正在 build「", en: " is building 「" },
+  cg_demo_note: {
+    zh: "(demo · 公开页占位;真实数据在 Phase 2 接入)",
+    en: "(demo · placeholder public page; real data lands in Phase 2)",
+  },
+
   // build in public
   build_public_btn: { zh: "公开 build", en: "Build in Public" },
   back_workspace: { zh: "返回工作台", en: "Back to workspace" },

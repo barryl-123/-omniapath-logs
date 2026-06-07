@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { SiteNav } from "./SiteNav";
 import { CreationGlobe } from "./CreationGlobe";
+import { useLang } from "@/lib/i18n";
 import {
   Tent,
   ArrowRight,
@@ -13,32 +16,23 @@ import {
 
 // 落地页(front door):hero + 核心闭环 + PORTFOLIO 会记录什么 → 进入产品(/app)
 const LOOP = [
-  { n: "01", icon: BookOpen, title: "每天记录", desc: "上传访谈、原型、反馈和反思" },
-  { n: "02", icon: Sparkles, title: "AI 整理", desc: "AI 提炼信号、识别假设、给出追问" },
-  {
-    n: "03",
-    icon: TrendingUp,
-    title: "Portfolio 更新",
-    desc: "自动生成成长时间线和证据页面",
-  },
-  {
-    n: "04",
-    icon: Users,
-    title: "分享展示",
-    desc: "生成可分享链接,给导师 / 家长 / 申请方看",
-  },
+  { n: "01", icon: BookOpen, tk: "lp_loop1_t", dk: "lp_loop1_d" },
+  { n: "02", icon: Sparkles, tk: "lp_loop2_t", dk: "lp_loop2_d" },
+  { n: "03", icon: TrendingUp, tk: "lp_loop3_t", dk: "lp_loop3_d" },
+  { n: "04", icon: Users, tk: "lp_loop4_t", dk: "lp_loop4_d" },
 ];
 
 const RECORDS = [
-  { tag: "interview", label: "用户访谈" },
-  { tag: "prototype", label: "产品迭代" },
-  { tag: "feedback", label: "用户反馈" },
-  { tag: "decision", label: "关键决策" },
-  { tag: "reflection", label: "每周反思" },
-  { tag: "timeline", label: "成长时间线" },
+  { tag: "interview", k: "lp_rec_interview" },
+  { tag: "prototype", k: "lp_rec_prototype" },
+  { tag: "feedback", k: "lp_rec_feedback" },
+  { tag: "decision", k: "lp_rec_decision" },
+  { tag: "reflection", k: "lp_rec_reflection" },
+  { tag: "timeline", k: "lp_rec_timeline" },
 ];
 
 export function Landing() {
+  const { t } = useLang();
   return (
     <div className="flex min-h-screen flex-col">
       <SiteNav />
@@ -48,25 +42,24 @@ export function Landing() {
         <section className="mx-auto max-w-5xl px-6 pt-20 pb-16">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-tint px-3 py-1 text-sm font-medium text-brand-blue">
             <Tent size={15} strokeWidth={1.75} />
-            暑假夏令营 · 9 天 Builder 体验
+            {t("lp_badge")}
           </span>
 
           <h1 className="mt-6 text-5xl font-bold leading-[1.15] tracking-tight text-brand-ink sm:text-6xl">
-            9 天,把想法变成
+            {t("lp_hero1")}
             <br />
-            <span className="text-brand-blue italic">真实项目成长档案</span>
+            <span className="text-brand-blue italic">{t("lp_hero2")}</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-brand-gray">
-            每次用户访谈、每次产品迭代、每次反馈循环,都自动沉淀成一个可展示、可分享的个人
-            ePortfolio。营期结束后还可以继续孵化。
+            {t("lp_sub")}
           </p>
 
           <Link
             href="/app"
-            className="mt-8 inline-flex items-center gap-2 bg-brand-blue px-6 py-3 text-base font-medium text-white transition-colors hover:bg-brand-blue-light"
+            className="tap mt-8 inline-flex items-center gap-2 bg-brand-blue px-6 py-3 text-base font-medium text-white transition-colors hover:bg-brand-blue-light"
           >
-            开始创建项目
+            {t("lp_cta")}
             <ArrowRight size={18} strokeWidth={2} />
           </Link>
         </section>
@@ -76,10 +69,12 @@ export function Landing() {
 
         {/* 核心闭环 */}
         <section className="mx-auto max-w-5xl px-6 py-16">
-          <h2 className="text-sm font-medium text-brand-gray">核心闭环</h2>
+          <h2 className="text-sm font-medium text-brand-gray">
+            {t("lp_loop_title")}
+          </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {LOOP.map(({ n, icon: Icon, title, desc }) => (
-              <div key={n} className="border border-brand-line p-5">
+            {LOOP.map(({ n, icon: Icon, tk, dk }) => (
+              <div key={n} className="rounded-lg border border-brand-line p-5">
                 <span className="text-xs font-medium tabular-nums text-brand-gray">
                   {n}
                 </span>
@@ -89,10 +84,10 @@ export function Landing() {
                   strokeWidth={1.75}
                 />
                 <h3 className="mt-3 text-base font-semibold text-brand-ink">
-                  {title}
+                  {t(tk)}
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-brand-gray">
-                  {desc}
+                  {t(dk)}
                 </p>
               </div>
             ))}
@@ -103,19 +98,19 @@ export function Landing() {
         <section className="border-t border-brand-line bg-[#fafafa]">
           <div className="mx-auto max-w-5xl px-6 py-16">
             <h2 className="text-sm font-medium tracking-wide text-brand-gray">
-              PORTFOLIO 会记录什么
+              {t("lp_records_title")}
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {RECORDS.map(({ tag, label }) => (
+              {RECORDS.map(({ tag, k }) => (
                 <div
                   key={tag}
-                  className="flex items-center gap-3 border border-brand-line bg-white px-5 py-4"
+                  className="flex items-center gap-3 rounded-lg border border-brand-line bg-white px-5 py-4"
                 >
                   <span className="rounded-[4px] bg-brand-tint px-2 py-0.5 text-xs font-medium text-brand-blue">
                     {tag}
                   </span>
                   <span className="text-[15px] font-medium text-brand-ink">
-                    {label}
+                    {t(k)}
                   </span>
                 </div>
               ))}

@@ -12,6 +12,7 @@ import {
 } from "react";
 import { ArrowRight, ArrowUpRight, Camera } from "lucide-react";
 import { project, seedEntries } from "@/data/seed";
+import { useLang } from "@/lib/i18n";
 
 type Builder = { name: string; project: string; you?: boolean };
 
@@ -131,6 +132,7 @@ export function CreationGlobe() {
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<Builder>(FEATURED);
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  const { t } = useLang();
 
   const orbit = useMemo(() => [...joined, ...ORBIT_SEED], [joined]);
   const total = orbit.length + 1;
@@ -387,13 +389,10 @@ export function CreationGlobe() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22A06B] opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#22A06B]" />
           </span>
-          <h2 className="text-xl font-bold text-brand-ink">
-            创作地球 · Build in Public
-          </h2>
+          <h2 className="text-xl font-bold text-brand-ink">{t("cg_title")}</h2>
         </div>
         <p className="mt-2 text-[15px] text-brand-gray">
-          {total} 位 builder 在同一个创作地球里公开 build —— 每个人都是一颗星球。
-          拖动任意 bubble,移动鼠标地球会倾斜;点一个看 ta 的公开页。
+          {t("cg_sub").replace("{n}", String(total))}
         </p>
 
         <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1fr_340px]">
@@ -505,7 +504,7 @@ export function CreationGlobe() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="输入你的名字,落到创作地球上"
+            placeholder={t("cg_input_ph")}
             className="min-w-0 flex-1 border border-brand-line bg-white px-3 py-2.5 text-[15px] text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none"
           />
           <button
@@ -513,14 +512,11 @@ export function CreationGlobe() {
             disabled={!name.trim()}
             className="tap inline-flex flex-none items-center gap-1.5 bg-brand-blue px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
           >
-            找到我
+            {t("cg_find")}
             <ArrowRight size={16} strokeWidth={2} />
           </button>
         </form>
-        <p className="mt-2 text-xs text-brand-gray">
-          拖动星球、鼠标悬停地球倾斜;点右侧卡片头像上传你的照片。原型演示:真实登录
-          + 持久化在 Phase 2(Supabase)。
-        </p>
+        <p className="mt-2 text-xs text-brand-gray">{t("cg_hint")}</p>
       </div>
     </section>
   );
@@ -543,6 +539,7 @@ function Sphere({
 }) {
   const labelAlways = center || b.you || selected;
   const base = colorOf(b.name);
+  const { t } = useLang();
   return (
     <button
       type="button"
@@ -581,7 +578,7 @@ function Sphere({
           labelAlways ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >
-        {b.you ? "你" : b.name}
+        {b.you ? t("cg_you") : b.name}
       </span>
     </button>
   );
@@ -598,6 +595,7 @@ function PublicEmbed({
 }) {
   const isYeyang = b.name === "Yeyang";
   const base = colorOf(b.name);
+  const { t } = useLang();
 
   function onFile(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -634,14 +632,14 @@ function PublicEmbed({
         </label>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-brand-ink">
-            {b.you ? "你" : b.name}
+            {b.you ? t("cg_you") : b.name}
           </p>
           <p className="truncate text-xs text-brand-gray">
-            正在公开 build · {b.project}
+            {t("cg_building")} {b.project}
           </p>
         </div>
         <span className="ml-auto inline-flex flex-none items-center rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-medium text-brand-blue">
-          公开页
+          {t("cg_public")}
         </span>
       </div>
 
@@ -678,7 +676,7 @@ function PublicEmbed({
             href="/app"
             className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue transition-colors hover:text-brand-blue-light"
           >
-            打开完整公开页
+            {t("cg_open_full")}
             <ArrowUpRight size={13} strokeWidth={2} />
           </a>
         </>
@@ -686,17 +684,15 @@ function PublicEmbed({
         <>
           <p className="mt-4 text-[13px] leading-relaxed text-brand-gray">
             {b.you
-              ? "这是你的位置。点头像上传照片,开始记录,你的公开页就会在这里长出来。"
-              : `${b.name} 正在 build「${b.project}」。`}
+              ? t("cg_you_empty")
+              : `${b.name}${t("cg_isbuild")}${b.project}」`}
           </p>
-          <p className="mt-2 text-[12px] text-brand-gray">
-            (demo · 公开页占位;真实数据在 Phase 2 接入)
-          </p>
+          <p className="mt-2 text-[12px] text-brand-gray">{t("cg_demo_note")}</p>
           <a
             href="/app"
             className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-brand-blue transition-colors hover:text-brand-blue-light"
           >
-            去工作台 build
+            {t("cg_go_build")}
             <ArrowUpRight size={13} strokeWidth={2} />
           </a>
         </>

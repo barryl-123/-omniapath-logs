@@ -13,11 +13,13 @@ import {
 } from "@/data/feed";
 import { useStore, store } from "@/lib/store";
 import { Reveal } from "./Reveal";
+import { useLang } from "@/lib/i18n";
 
 // Cohort 内部动态(Layer A/B/C 前端预览)。红线:cohort 内可见 / 鼓励反应非点赞 /
 // 导师可见 / 无公开链接·粉丝·排行。真实版需 Phase 2 后端 + 内容安全审核。前端 demo,不持久化。
 export function CohortFeed() {
   const { feedPosts: posts } = useStore();
+  const { t } = useLang();
   const [mine, setMine] = useState<Record<string, Set<ReactionKind>>>({});
   const [draft, setDraft] = useState("");
   const [media, setMedia] = useState<FeedMedia | null>(null);
@@ -62,7 +64,7 @@ export function CohortFeed() {
   return (
     <main className="flex-1">
       <div className="mx-auto max-w-xl px-4 py-8">
-        <h1 className="text-xl font-bold text-brand-ink">动态 · Cohort 内部</h1>
+        <h1 className="text-xl font-bold text-brand-ink">{t("feed_title")}</h1>
 
         {/* 红线横幅 */}
         <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-brand-line bg-brand-tint/50 p-3.5">
@@ -72,14 +74,13 @@ export function CohortFeed() {
             className="mt-0.5 flex-none text-brand-blue"
           />
           <p className="text-[12px] leading-relaxed text-brand-gray">
-            <span className="font-medium text-brand-ink">被监督的同伴流</span>
-            ——仅同一期 cohort、审核通过、本人选择分享的内容可见;导师全程可见、可下架。
+            <span className="font-medium text-brand-ink">{t("feed_banner1")}</span>
+            {t("feed_banner2")}
             <span className="font-medium text-brand-ink">
               {" "}
-              无公开链接 / 无粉丝 / 无点赞排行
+              {t("feed_banner3")}
             </span>
-            。反应是给作者的鼓励信号,不是人气分。(Phase 2 预览 · 真实版需登录 +
-            审核 + 阿里云 OSS)
+            {t("feed_banner4")}
           </p>
         </div>
 
@@ -91,7 +92,7 @@ export function CohortFeed() {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={2}
-              placeholder="发一条 build 动态到本期 cohort……"
+              placeholder={t("feed_ph")}
               className="min-h-0 flex-1 resize-none border-0 bg-transparent p-0 pt-1.5 text-[15px] leading-relaxed text-brand-ink placeholder:text-brand-gray focus:outline-none"
             />
           </div>
@@ -137,12 +138,12 @@ export function CohortFeed() {
               className="inline-flex items-center gap-1.5 rounded-md border border-brand-line px-2.5 py-1.5 text-sm text-brand-gray transition-colors hover:border-brand-blue-light hover:text-brand-ink"
             >
               <ImagePlus size={15} strokeWidth={1.75} />
-              图片 / 视频
+              {t("cmp_add_media")}
             </button>
             <div className="flex items-center gap-3">
               <span className="hidden items-center gap-1 text-xs text-brand-gray sm:inline-flex">
                 <Eye size={13} strokeWidth={1.75} />
-                仅本期 cohort · 导师可见
+                {t("feed_visible")}
               </span>
               <button
                 type="button"
@@ -150,14 +151,12 @@ export function CohortFeed() {
                 disabled={!draft.trim() && !media}
                 className="tap inline-flex items-center gap-1.5 rounded-md bg-brand-blue px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-blue-light disabled:cursor-not-allowed disabled:opacity-40"
               >
-                发布
+                {t("feed_publish")}
                 <Send size={14} strokeWidth={2} />
               </button>
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-brand-gray">
-            图片 / 视频:真实版会先过内容安全审核才进 feed(Phase 2)。原型不持久化。
-          </p>
+          <p className="mt-2 text-[11px] text-brand-gray">{t("feed_media_note")}</p>
         </div>
 
         {/* 信息流 */}
@@ -209,6 +208,7 @@ function PostCard({
   onReact: (postId: string, k: ReactionKind) => void;
 }) {
   const base = authorColor(post.author);
+  const { t } = useLang();
   return (
     <article className="overflow-hidden rounded-lg border border-brand-line bg-white">
       {/* 头部 */}
@@ -222,7 +222,7 @@ function PostCard({
         </div>
         <span className="ml-auto inline-flex flex-none items-center gap-1 rounded-full bg-brand-tint px-2 py-0.5 text-[10px] font-medium text-brand-blue">
           <Eye size={11} strokeWidth={2} />
-          导师可见
+          {t("feed_mentor")}
         </span>
       </div>
 
@@ -294,7 +294,7 @@ function PostCard({
                   : "border-brand-line text-brand-gray hover:border-brand-blue-light hover:text-brand-ink"
               }`}
             >
-              {r.label}
+              {t(`fr_${r.kind}`)}
               {c > 0 && <span className="tabular-nums">{c}</span>}
             </button>
           );
